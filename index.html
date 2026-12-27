@@ -80,10 +80,10 @@ main{width:100%;max-width:500px;padding:14px 16px;flex:1;display:flex;flex-direc
 #end p{margin:6px 0}
 #eArtist{font-size:18px}
 #squares{font-size:22px;letter-spacing:3px;margin:8px 0}
-#eDistWrap{display:none;margin:8px 0 0}
+#eDistWrap{display:none;margin:6px 0 0}
 #eDist{display:flex;justify-content:center;align-items:flex-end;gap:5px}
-#eDist .dc{width:36px;font-size:12px;line-height:1.2;color:var(--mute);font-variant-numeric:tabular-nums}
-#eDist .dbar{height:18px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}
+#eDist .dc{width:36px;font-size:11px;line-height:1.15;color:var(--mute);font-variant-numeric:tabular-nums}
+#eDist .dbar{height:12px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:2px}
 #eDist .dbar i{display:block;width:100%;background:#cfc8bc;min-height:2px}
 #eDist .dc.me{color:var(--ink);font-weight:700}
 #eDist .dc.me .dbar i{background:var(--ink)}
@@ -186,6 +186,7 @@ body.lyn #rows,body.lyn #game,body.lyn #end,body.lyn #barwrap,body.lyn #msg{disp
 
 .mode button{white-space:nowrap;padding:0 10px}
 @media(max-width:859px){.stat b{font-size:24px}.mode button{font-size:15px}body.lynend .stage{display:none}}
+@media(max-width:859px){body.done:not(.video) #play{width:min(12vh,100px);height:min(12vh,100px)}body.done:not(.video):not(.lyn) #msg{display:none}}
 /* Resultatruter i pastell (delingsteksten bruker fortsatt emoji) */
 #squares{display:flex;justify-content:center;gap:6px;letter-spacing:0}
 .sq{display:block;width:26px;height:26px;border:1.5px solid var(--ink);background:#fff}
