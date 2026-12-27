@@ -80,6 +80,15 @@ main{width:100%;max-width:500px;padding:14px 16px;flex:1;display:flex;flex-direc
 #end p{margin:6px 0}
 #eArtist{font-size:18px}
 #squares{font-size:22px;letter-spacing:3px;margin:8px 0}
+#eDistWrap{display:none;margin:8px 0 0}
+#eDist{display:flex;justify-content:center;align-items:flex-end;gap:5px}
+#eDist .dc{width:36px;font-size:12px;line-height:1.2;color:var(--mute);font-variant-numeric:tabular-nums}
+#eDist .dbar{height:18px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:3px}
+#eDist .dbar i{display:block;width:100%;background:#cfc8bc;min-height:2px}
+#eDist .dc.me{color:var(--ink);font-weight:700}
+#eDist .dc.me .dbar i{background:var(--ink)}
+#eDist .dc span{display:block;font-size:11px}
+@media(max-width:859px){#end.withdist .frame{width:min(16vh,130px);height:min(16vh,130px)}}
 .endacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .endacts a{color:var(--ink);font-size:15px;align-self:center}
 .follow{margin-top:12px;padding:10px 14px;font-size:16px}
@@ -356,6 +365,7 @@ body.video .sqrow{margin:4px 0}
       <p id="eArtist"></p>
       <div id="squares"></div>
       <p id="eRes"></p>
+      <div id="eDistWrap"><div id="eDist"></div></div>
       <p id="countdown" style="font-size:13px"></p>
     </div>
     <div class="endacts">
@@ -1265,7 +1275,7 @@ function finishCheck(win){stop();markActive();
       s.played++;if(win){s.wins++;s.dist[state.guesses.length-1]++;s.streak++;s.best=Math.max(s.best,s.streak)}else{s.dist[6]++;s.streak=0}
       store.set("statsFree",s);store.set("freeActive",false);
       lastFreeResult={win,streak:s.streak,ended:prev,record:win&&s.streak>prevBest&&s.streak>1};freeLabel();
-      statFree(cur,win?state.guesses.length:7)}}
+      {const at=win?state.guesses.length:7,ci=cur;distFor=ci;statFree(ci,at).then(()=>loadDist(ci,at))}}}
   else $("msg").textContent="Nå hører du "+CLIPS[stepNow()]+" sekunder.";
   save();render();
   if(state.done&&win&&track&&mode!=="lyn")startPlay()}
@@ -1280,6 +1290,7 @@ function render(){document.body.classList.toggle("done",!!state.done);
   $("skipb").textContent=stepNow()<5?`Hopp over (+${CLIPS[stepNow()+1]-CLIPS[stepNow()]}s)`:"Gi opp";
   $("game").style.display=state.done?"none":"block";
   $("end").style.display=state.done?"block":"none";
+  if(!state.done||mode!=="free"){$("eDistWrap").style.display="none";$("end").classList.remove("withdist");if(!state.done)distFor=null}
   if(state.done&&track){const ans=SONGS[cur];
     if($("art").src!==artUrl(track))$("art").src=artUrl(track);
     $("eTitle").textContent=ans[1];$("eArtist").textContent=ans[0];
@@ -1288,6 +1299,7 @@ function render(){document.body.classList.toggle("done",!!state.done);
     if(mode==="free"&&lastFreeResult){const f=lastFreeResult;
       res=f.win?(f.record?`Ny rekord: ${f.streak} på rad!`:`${f.streak} på rad!`):(f.ended>0?`Rekken din endte på ${f.ended}.`:res)}
     $("eRes").textContent=res;
+    if(mode==="free"&&distFor!==cur){$("eDistWrap").style.display="none";$("end").classList.remove("withdist");loadDist(cur,state.won?state.guesses.length:7)}
     
     $("next").style.display=mode==="free"?"":"none";
     $("msg").textContent="";countdown()}}
@@ -1436,7 +1448,15 @@ $("lToFree").onclick=()=>$("mFree").click();
 // Dagens lynrunde: riktig/feil og tid for hver sang, sendt én gang når runden er ferdig.
 // Feiler innsendingen, merker ikke spilleren noe.
 const songKey=i=>SONGS[i][0]+"|"+SONGS[i][1];
-function statFree(i,attempt){if(!lbOn()||i==null)return;rpc("log_free",{p_song:songKey(i),p_attempt:attempt}).catch(()=>{})}
+function statFree(i,attempt){if(!lbOn()||i==null)return Promise.resolve();return rpc("log_free",{p_song:songKey(i),p_attempt:attempt}).catch(()=>{})}
+// Prosenter i Fritt spill: hvordan andre klarte denne sangen (vises fra 8 spill)
+let distFor=null;
+function loadDist(i,mine){if(!lbOn()||i==null)return;distFor=i;
+  rpc("get_free_stats",{p_song:songKey(i)}).then(d=>{if(cur!==i||!state.done||mode!=="free"||!d)return;
+    const sum=a=>(a||[]).reduce((x,y)=>x+Number(y),0),c=d.song||[],n=sum(c);if(n<8)return;
+    const max=Math.max(...c.map(Number));
+    $("eDist").innerHTML=c.map((v,k)=>`<div class="dc${k+1===mine?" me":""}"><div class="dbar"><i style="height:${Math.round(Number(v)/max*100)}%"></i></div>${k<6?k+1:"✗"}<span>${Math.round(Number(v)/n*100)}%</span></div>`).join("");
+    $("eDistWrap").style.display="block";$("end").classList.add("withdist")}).catch(()=>{})}
 function statLyn(st){if(!lbOn()||st.logged)return;const list=lynSongs();
   const rows=st.res.map((r,j)=>r.err||list[j]==null?null:{pos:j,song:songKey(list[j]),ok:!!r.ok,t:Math.round((r.t||0)*1000)}).filter(Boolean);
   rpc("log_lyn",{p_round:st.no,p_device:devId(),p_rows:rows}).then(()=>{st.logged=true;store.set("lynday",st)}).catch(()=>{})}
