@@ -1247,7 +1247,10 @@ $("play").onclick=()=>{if(mode==="lyn"){dlToggle();return}if(playing){stop();ret
 // ---------- Gjetting ----------
 let pick=null,hi=-1;
 function matches(q){const n=norm(q);if(n.length<2)return[];
-  return SONGS.map((s,i)=>({s,i})).filter(o=>live(o.i)).filter(o=>norm(label(o.s)).includes(n)||norm(o.s[1]).includes(n)||norm(o.s[0]).includes(n)).slice(0,8)}
+  // Alle treff vises (listen kan scrolles). Titler som starter med søket først, så artister som starter med det, så resten.
+  const rank=o=>norm(o.s[1]).startsWith(n)?0:norm(o.s[0]).startsWith(n)?1:2;
+  return SONGS.map((s,i)=>({s,i})).filter(o=>live(o.i)).filter(o=>norm(label(o.s)).includes(n)||norm(o.s[1]).includes(n)||norm(o.s[0]).includes(n))
+    .sort((x,y)=>rank(x)-rank(y)||x.s[0].localeCompare(y.s[0],"nb")||x.s[1].localeCompare(y.s[1],"nb")).slice(0,60)}
 function showList(){const m=matches($("q").value);hi=-1;
   $("list").innerHTML=m.map(o=>`<div data-i="${o.i}" role="option">${esc(label(o.s))}</div>`).join("");
   $("list").style.display=m.length?"block":"none";if(m.length)placeList($("list"),$("q"))}
@@ -1261,7 +1264,7 @@ function placeList(list,input){const r=input.getBoundingClientRect(),below=inner
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 $("q").oninput=()=>{pick=null;showList()};
 $("q").onkeydown=e=>{const items=[...$("list").children];
-  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!items.length)return;hi=(hi+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;items.forEach((d,k)=>d.classList.toggle("hi",k===hi))}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!items.length)return;hi=(hi+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;items.forEach((d,k)=>d.classList.toggle("hi",k===hi));items[hi].scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"){e.preventDefault();if(hi>=0&&items[hi])choose(+items[hi].dataset.i);else if(items.length===1)choose(+items[0].dataset.i);else submit()}};
 $("list").onclick=e=>{const d=e.target.closest("[data-i]");if(d)choose(+d.dataset.i)};
 document.addEventListener("click",e=>{if(!e.target.closest(".guess"))$("list").style.display="none"});
@@ -1446,7 +1449,7 @@ function lynSubmit(){if(D.busy||D.j<0)return;if(!D.t0){lynMsg("info","Trykk på 
   lynAnswer(i)}
 $("lq").oninput=lynList;
 $("lq").onkeydown=e=>{const items=[...$("llist").children];
-  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!items.length)return;lhi=(lhi+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;items.forEach((d,k)=>d.classList.toggle("hi",k===lhi))}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!items.length)return;lhi=(lhi+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;items.forEach((d,k)=>d.classList.toggle("hi",k===lhi));items[lhi].scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"){e.preventDefault();if(lhi>=0&&items[lhi])lynChoose(+items[lhi].dataset.i);else if(items.length===1)lynChoose(+items[0].dataset.i);else lynSubmit()}};
 $("llist").onclick=e=>{const d=e.target.closest("[data-i]");if(d)lynChoose(+d.dataset.i)};
 document.addEventListener("click",e=>{if(!e.target.closest("#lGame .guess"))$("llist").style.display="none"});
