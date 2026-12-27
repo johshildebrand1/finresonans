@@ -436,8 +436,7 @@ body.video .sqrow{margin:4px 0}
   <div style="text-align:center"><button onclick="this.closest('dialog').close()">Spill <svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg></button></div>
 </dialog>
 <dialog id="fbd">
-  <form id="fbf" name="tilbakemelding" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-    <input type="hidden" name="form-name" value="tilbakemelding">
+  <form id="fbf" name="tilbakemelding">
     <p hidden><label>Ikke fyll ut: <input name="bot-field"></label></p>
     <h2 style="margin-top:0">Tilbakemelding</h2>
     <p class="fbintro">Fant du en feil, mangler en sang, eller har du et ønske? Si ifra!</p>
@@ -1530,7 +1529,7 @@ $("lShare").onclick=async()=>{const st=D.st;const txt=`resonans · Dagens lynrun
   try{await navigator.clipboard.writeText(txt);$("lShare").textContent="Kopiert!"}catch{$("lShare").textContent="Kunne ikke kopiere"}
   setTimeout(()=>$("lShare").textContent="Kopier resultat",1600)};
 $("helpb").onclick=()=>$("help").showModal();
-// ---------- Tilbakemelding (Netlify Forms) ----------
+// ---------- Tilbakemelding (lagres i Supabase via send_feedback) ----------
 function fbContext(){const m={daily:"Dagens sang",free:"Fritt spill",lyn:"Dagens lynrunde"}[mode]||mode;
   let sang="";if(mode==="lyn"&&D.st){const j=D.j>=0?D.j:D.st.res.length-1;sang=j>=0&&D.list[j]!=null?(D.j>=0?"":"siste: ")+label(SONGS[D.list[j]]):""}
   else if(cur!=null&&SONGS[cur])sang=label(SONGS[cur])+(state&&!state.done?" (ikke gjettet ennå)":"");
@@ -1542,8 +1541,11 @@ $("fbf").onsubmit=async e=>{e.preventDefault();const f=e.target;
   if(!$("fbmsg").value.trim()){$("fbstatus").textContent="Skriv en melding først.";return}
   $("fbctx").value=$("fbctxon").checked?fbContext():"";
   $("fbsend").disabled=true;$("fbstatus").textContent="Sender …";
-  try{const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(new FormData(f)).toString()});
-    if(!r.ok)throw new Error(r.status);
+  try{const fd=new FormData(f);
+    if(fd.get("bot-field")){$("fbstatus").textContent="Takk! Tilbakemeldingen er sendt.";return}
+    if(!lbOn())throw new Error("offline");
+    const ok=await rpc("send_feedback",{p_type:fd.get("type")||"",p_melding:$("fbmsg").value.trim(),p_kontakt:$("fbwho").value.trim(),p_kontekst:$("fbctx").value});
+    if(ok!==true)throw new Error("avvist");
     $("fbstatus").textContent="Takk! Tilbakemeldingen er sendt.";f.reset();setTimeout(()=>{if($("fbd").open)$("fbd").close()},1600)}
   catch(err){$("fbstatus").textContent="Kunne ikke sende akkurat nå. Prøv igjen senere.";$("fbsend").disabled=false}};
 function showStats(tab){const free=tab==="free";
@@ -1552,8 +1554,28 @@ function showStats(tab){const free=tab==="free";
   if(!free){const s=store.get("lynStats",{played:0,total:0,best:0,streak:0,maxStreak:0,last:null,hist:[]});
     const streak=s.last===today()||s.last===yday()?s.streak:0;
     $("sGrid").innerHTML=[[s.played,"Spilt"],[s.played?Math.round(s.total/s.played):"–","Snitt"],[s.best||"–","Beste"],[streak,"Dager på rad"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
-    const h=s.hist.slice(-14);
-    $("sDist").innerHTML=h.length?`<div class="hist">${h.map(x=>`<div title="#${x.no}: ${x.p} poeng" style="height:${Math.max(2,x.p/10)}%"></div>`).join("")}</div><div class="histl"><span>#${h[0].no}</span><span>Poeng per runde</span><span>#${h[h.length-1].no}</span></div>`:'<p style="text-align:center;margin:8px 0">Ingen lynrunder ennå.</p>';
+    // Linje over de siste 7 dagene med lynrunde. Stiplet linje = snittet for alle spillere hver dag (fra Supabase).
+    const last=Math.max(lynNo(),...s.hist.map(x=>x.no)),first=Math.max(1,last-6),days=[];for(let n=first;n<=last;n++)days.push(n);
+    const byNo={};s.hist.forEach(x=>byNo[x.no]=x.p);const pts=days.map((n,k)=>[k,byNo[n]]).filter(x=>x[1]!=null);
+    const W=340,H=92,X=k=>20+k*(W-40)/Math.max(1,days.length-1),Y=v=>H-10-v/1000*(H-22);
+    const dlab=n=>{const d=new Date(Date.UTC(2026,11,21+n));return String(d.getUTCDate()).padStart(2,"0")+"."+String(d.getUTCMonth()+1).padStart(2,"0")};
+    const line=q=>q.map((v,k)=>(k?"L":"M")+X(v[0]).toFixed(1)+","+Y(v[1]).toFixed(1)).join(" ");
+    const draw=avgs=>{if(!$("statd").open||!$("stDaily").classList.contains("on"))return;
+      const ap=avgs?days.map((n,k)=>[k,avgs[n]]).filter(x=>x[1]!=null):[];
+      if(!pts.length&&!ap.length){$("sDist").innerHTML='<p style="text-align:center;color:var(--mute);margin:14px 0 4px">Spill dagens lynrunde for å se utviklingen din.</p>';return}
+      let g="";
+      if(ap.length>1)g+=`<path d="${line(ap)}" fill="none" stroke="#aaa" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+      const am={};ap.forEach(([k,v])=>am[k]=v);const om={};pts.forEach(([k,v])=>om[k]=v);
+      const up=(k,mine)=>{const o=om[k],a=am[k];if(o==null||a==null)return mine;return mine?o>=a:a>o};
+      g+=ap.map(([k,v])=>`<circle cx="${X(k)}" cy="${Y(v)}" r="2.2" fill="#aaa"/><text x="${X(k)}" y="${up(k,false)?Y(v)-7:Y(v)+15}" font-size="10" text-anchor="middle" fill="#999">${v}</text>`).join("");
+      const best=pts.length?Math.max(...pts.map(x=>x[1])):0;
+      if(pts.length>1)g+=`<path d="${line(pts)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+      g+=pts.map(([k,v])=>`<circle cx="${X(k)}" cy="${Y(v)}" r="${v===best?4.5:3.5}" fill="${v===best?"var(--ink)":"#fff"}" stroke="var(--ink)" stroke-width="1.5"/><text x="${X(k)}" y="${up(k,true)?Y(v)-9:Y(v)+18}" font-size="12" text-anchor="middle"${v===best?' font-weight="700"':""}>${v}</text>`).join("");
+      g+=days.map((n,k)=>`<text x="${X(k)}" y="${H+16}" font-size="11" text-anchor="middle" fill="#888">${dlab(n)}</text>`).join("");
+      if(ap.length)g+=`<line x1="${W/2-62}" x2="${W/2-44}" y1="${H+33}" y2="${H+33}" stroke="#aaa" stroke-dasharray="4 4"/><text x="${W/2-38}" y="${H+37}" font-size="11" fill="#888">snitt alle spillere</text>`;
+      $("sDist").innerHTML=`<svg viewBox="0 0 ${W} ${H+(ap.length?42:22)}" width="100%" style="display:block;margin:8px 0 0;font-family:inherit;overflow:visible" role="img" aria-label="Poengene dine de siste dagene, sammenlignet med snittet for alle spillere">${g}</svg>`};
+    draw(LB.avgs||null);
+    if(lbOn())rpc("get_round_avgs",{p_from:first,p_to:last}).then(r=>{const m={};(r||[]).forEach(x=>m[x.r]=x.a);LB.avgs=m;draw(m)}).catch(()=>{});
     return}
   const s=store.get("statsFree",{played:0,wins:0,streak:0,best:0,dist:[0,0,0,0,0,0,0]});
   $("sGrid").innerHTML=[[s.played,"Spilt"],[s.played?Math.round(s.wins/s.played*100)+"%":"–","Vunnet"],[s.streak,"Riktige på rad"],[s.best,"Beste rekke"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
