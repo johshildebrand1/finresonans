@@ -303,10 +303,18 @@ body.video #lNow{font-size:16px}
 body.video .lyncard{padding:10px 12px}
 body.video .lyncard h2{font-size:32px;margin:0}
 body.video .lyncard p{font-size:16px}
-body.video #lEnd .ectabs,body.video #lb,body.video #lCount,body.video #lEnd .endacts{display:none!important}
-body.video #lList{display:block!important;margin-top:4px}
-body.video #lList .sr{padding:1px 0;gap:8px}
-body.video #lList .st,body.video #lList .pt{font-size:15px}
+/* Kompakt visning: faner for Toppliste / Dagens sanger som på mobil */
+body.video #lCount,body.video #lEnd .endacts{display:none!important}
+body.video #lList{margin-top:4px}
+body.video #lEnd .ectabs{margin:4px 0 2px;padding-bottom:3px}
+body.video #lEnd .ectabs button,body.video .lbtabs button{min-height:28px;padding:0 10px;font-size:15px}
+body.video #lbList li{padding:1px 2px;font-size:15px}
+body.video .lbtabs{margin-top:4px!important}
+body.video #lbMe{margin:2px 0}
+body.video #lEnd .lyncard{padding-top:6px;padding-bottom:8px}
+body.video #lEndSub{margin:2px 0 0}
+body.video #lList .sr{padding:0;gap:8px;line-height:1.25}
+body.video #lList .st,body.video #lList .pt{font-size:14px}
 body.video #lList .st em{font-size:13px}
 body.video #lList .sq{width:13px;height:13px}
 body.video .sqrow .sq{width:24px;height:24px}
@@ -1499,7 +1507,7 @@ async function lbShow(){if(!lbOn()){document.querySelector(".ectabs").style.disp
 function lbRender(){const d=LB.data;if(!d)return;const day=LB.tab==="day";
   $("lbDay").classList.toggle("on",day);$("lbAll").classList.toggle("on",!day);
   const rows=day?d.day:d.all,me=day?d.dayMe:d.allMe;
-  const shown=rows.slice(0,!wide.matches&&$("lbJoin").style.display==="block"?3:5);
+  const shown=rows.slice(0,(!wide.matches||document.body.classList.contains("video"))&&$("lbJoin").style.display==="block"?3:5);
   // Topp 5, og egen plassering under hvis du ikke er blant dem
   if(me&&!shown.some(x=>x.me))shown.push({gap:true},Object.assign({},me,{me:true}));
   const li=x=>x.gap?`<li class="gap" aria-hidden="true">⋯</li>`:`<li class="${x.me?"me":""}"><span class="r">${x.rank}.</span><span class="n">${esc(x.nick)}</span><span class="p">${day?x.score:x.avg}</span></li>`;
@@ -1510,7 +1518,7 @@ function lbRender(){const d=LB.data;if(!d)return;const day=LB.tab==="day";
   $("lbMe").innerHTML=esc(txt)+(nick&&!isAuto(nick)&&!LB.edit?` <span style="color:var(--mute)">Spiller som ${esc(nick)} · <a href="#" id="lbRen">endre navn</a></span>`:"");
   const ren=$("lbRen");if(ren)ren.onclick=e=>{e.preventDefault();LB.edit=true;lbForm();lbRender();$("lbNick").value=nick;$("lbNick").focus()}}
 const wide=matchMedia("(min-width:860px)");
-function lbPlace(){const lb=$("lb"),inLeft=wide.matches&&lbOn();document.body.classList.toggle("haslb",inLeft);
+function lbPlace(){const lb=$("lb"),inLeft=wide.matches&&lbOn()&&!document.body.classList.contains("video");document.body.classList.toggle("haslb",inLeft);
   const card=$("lEnd").querySelector(".lyncard"),cd=$("lCount");
   if(inLeft){if(lb.parentNode!==$("lbLeft"))$("lbLeft").appendChild(lb);lb.style.display="";
     if(cd.nextElementSibling!==$("lbLeft"))$("lbLeft").parentNode.insertBefore(cd,$("lbLeft"))}
