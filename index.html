@@ -88,6 +88,7 @@ main{width:100%;max-width:500px;padding:14px 16px;flex:1;display:flex;flex-direc
 #eDist .dc.me{color:var(--ink);font-weight:700}
 #eDist .dc.me .dbar i{background:var(--ink)}
 #eDist .dc span{display:block;font-size:11px}
+#eDist .ico{width:9px;height:9px;margin:-2px 0 0;stroke-width:2.2}
 @media(max-width:859px){#end.withdist .frame{width:min(16vh,130px);height:min(16vh,130px)}}
 .endacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .endacts a{color:var(--ink);font-size:15px;align-self:center}
@@ -1456,7 +1457,7 @@ function loadDist(i,mine){if(!lbOn()||i==null)return;distFor=i;
   rpc("get_free_stats",{p_song:songKey(i)}).then(d=>{if(cur!==i||!state.done||mode!=="free"||!d)return;
     const sum=a=>(a||[]).reduce((x,y)=>x+Number(y),0),c=d.song||[],n=sum(c);if(!n)return;
     const max=Math.max(...c.map(Number));
-    $("eDist").innerHTML=c.map((v,k)=>`<div class="dc${k+1===mine?" me":""}"><div class="dbar"><i style="height:${Math.round(Number(v)/max*100)}%"></i></div>${k<6?k+1:"✗"}<span>${Math.round(Number(v)/n*100)}%</span></div>`).join("");
+    $("eDist").innerHTML=c.map((v,k)=>`<div class="dc${k+1===mine?" me":""}"><div class="dbar"><i style="height:${Math.round(Number(v)/max*100)}%"></i></div>${k<6?k+1:CRS}<span>${Math.round(Number(v)/n*100)}%</span></div>`).join("");
     $("eDistWrap").style.display="block";$("end").classList.add("withdist")}).catch(()=>{})}
 function statLyn(st){if(!lbOn()||st.logged)return;const list=lynSongs();
   const rows=st.res.map((r,j)=>r.err||list[j]==null?null:{pos:j,song:songKey(list[j]),ok:!!r.ok,t:Math.round((r.t||0)*1000)}).filter(Boolean);
