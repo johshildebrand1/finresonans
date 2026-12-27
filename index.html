@@ -1449,11 +1449,11 @@ $("lToFree").onclick=()=>$("mFree").click();
 // Feiler innsendingen, merker ikke spilleren noe.
 const songKey=i=>SONGS[i][0]+"|"+SONGS[i][1];
 function statFree(i,attempt){if(!lbOn()||i==null)return Promise.resolve();return rpc("log_free",{p_song:songKey(i),p_attempt:attempt}).catch(()=>{})}
-// Prosenter i Fritt spill: hvordan andre klarte denne sangen (vises fra 8 spill)
+// Prosenter i Fritt spill: hvordan andre klarte denne sangen (vises når sangen har minst ett spill)
 let distFor=null;
 function loadDist(i,mine){if(!lbOn()||i==null)return;distFor=i;
   rpc("get_free_stats",{p_song:songKey(i)}).then(d=>{if(cur!==i||!state.done||mode!=="free"||!d)return;
-    const sum=a=>(a||[]).reduce((x,y)=>x+Number(y),0),c=d.song||[],n=sum(c);if(n<8)return;
+    const sum=a=>(a||[]).reduce((x,y)=>x+Number(y),0),c=d.song||[],n=sum(c);if(!n)return;
     const max=Math.max(...c.map(Number));
     $("eDist").innerHTML=c.map((v,k)=>`<div class="dc${k+1===mine?" me":""}"><div class="dbar"><i style="height:${Math.round(Number(v)/max*100)}%"></i></div>${k<6?k+1:"✗"}<span>${Math.round(Number(v)/n*100)}%</span></div>`).join("");
     $("eDistWrap").style.display="block";$("end").classList.add("withdist")}).catch(()=>{})}
