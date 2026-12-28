@@ -355,6 +355,10 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
 .streak #stGoal,.streak #stRec,.streak .sp u{color:#222}.streak .sp:last-child u{color:#0008}
 .streak.rec #stRec{font-weight:700;color:#111}
 @media(max-width:859px){body.done:not(.video) .streak{display:none}}
+.dist .splates{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 14px;text-align:center}
+.dist .splates>div{display:flex;flex-direction:column;align-items:center;gap:1px;margin:0}.splates .tierp{width:38px;height:38px;margin-bottom:3px}
+.splates b{font-size:20px;font-weight:400;line-height:1.1}.splates span{font-size:11px;color:var(--mute)}
+.splates .none .tierp{filter:grayscale(1) opacity(.35)}.splates .none b{color:#aaa}
 #eRes .tierp{display:inline-block;width:30px;height:30px;vertical-align:-8px;margin-right:8px}
 #eRes .stSub{display:block;font-size:14px;color:var(--mute);margin-top:2px}
 #eRes .gold{color:#b5651d;font-weight:700}
@@ -1371,6 +1375,8 @@ function freeAbandonCheck(){if(store.get("freeActive",false))freeLoss()}
 function freeLabel(){const s=freeStats();$("dayl").textContent="FRITT SPILL"+(s.streak||s.best?` · ${s.streak} PÅ RAD · REKORD ${s.best}`:"");stUpdate()}
 const TIERS=[[0,"Bronseplate"],[5,"Sølvplate"],[10,"Gullplate"],[25,"Platinaplate"],[50,"Diamantplate"]];
 const ST_M=TIERS.slice(1).map(t=>t[0]);
+// Antall ganger hver plate er nådd (bronse = første riktige i en rekke). Eldre data fylles ut fra beste rekke.
+function platesOf(s){if(!Array.isArray(s.plates))s.plates=TIERS.map(t=>s.best>=Math.max(1,t[0])?1:0);return s.plates}
 const tierOf=n=>{let k=0;TIERS.forEach((t,j)=>{if(n>=t[0])k=j+1});return k};
 const ST_MSG={5:"Sølvplate! Fem på rad.",10:"Gullplate! Ti på rad, du kan norsk musikk.",25:"Platinaplate! 25 på rad. Radiolegende.",50:"Diamantplate! 50 på rad. Helt rått."};
 function stGoal(n,best){const g=ST_M.find(m=>m>n)||null;if(best>n&&best>=3&&(!g||best<=g))return{to:best+1,rec:true};return{to:g||best+1,rec:false,tier:g?TIERS.find(t=>t[0]===g)[1]:null}}
@@ -1448,7 +1454,7 @@ function finishCheck(win){stop();markActive();
       s.played++;if(win){s.wins++;s.dist[state.guesses.length-1]++;s.streak=s.last===yday()?s.streak+1:1;s.best=Math.max(s.best,s.streak);s.last=today()}else{s.dist[6]++;s.streak=0}
       store.set("stats",s)}
     if(mode==="free"){const s=freeStats(),prev=s.streak,prevBest=s.best;
-      s.played++;if(win){s.wins++;s.dist[state.guesses.length-1]++;s.streak++;s.best=Math.max(s.best,s.streak)}else{s.dist[6]++;s.streak=0}
+      s.played++;if(win){s.wins++;s.dist[state.guesses.length-1]++;s.streak++;s.best=Math.max(s.best,s.streak);const pl=platesOf(s),k=TIERS.findIndex(t=>Math.max(1,t[0])===s.streak);if(k>=0)pl[k]++}else{s.dist[6]++;s.streak=0}
       store.set("statsFree",s);store.set("freeActive",false);
       lastFreeResult={win,streak:s.streak,ended:prev,prevBest,best:s.best,record:win&&s.streak>prevBest&&s.streak>1,fest:true};freeLabel();if(win)stUpdate(true);
       {const at=win?state.guesses.length:7,ci=cur;distFor=ci;if(lbOn())drawPending=at;statFree(ci,at).then(()=>loadDist(ci,at))}}}
@@ -1765,7 +1771,9 @@ function showStats(tab){const free=tab==="free";
   const s=store.get("statsFree",{played:0,wins:0,streak:0,best:0,dist:[0,0,0,0,0,0,0]});
   $("sGrid").innerHTML=[[s.played,"Spilt"],[s.played?Math.round(s.wins/s.played*100)+"%":"–","Vunnet"],[s.streak,"Riktige på rad"],[s.best,"Beste rekke"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
   const mx=Math.max(1,...s.dist);
-  $("sDist").innerHTML=s.played?s.dist.map((v,i)=>`<div><span style="width:16px">${i<6?i+1:"X"}</span><em class="${v===mx&&v?"top":""}" style="width:${Math.max(8,v/mx*100)}%">${v}</em></div>`).join(""):'<p style="text-align:center;margin:8px 0">Ingen runder ennå i fritt spill.</p>'}
+  const pl=platesOf(s),pic=platePic();
+  const plates=`<div class="splates">${TIERS.map((t,k)=>`<div class="${pl[k]?"":"none"}"><i class="tierp t${k+1}"><img src="${pic}" alt=""></i><b>${pl[k]}</b><span>${t[1].replace("plate","")}</span></div>`).join("")}</div>`;
+  $("sDist").innerHTML=plates+(s.played?s.dist.map((v,i)=>`<div><span style="width:16px">${i<6?i+1:"X"}</span><em class="${v===mx&&v?"top":""}" style="width:${Math.max(8,v/mx*100)}%">${v}</em></div>`).join(""):'<p style="text-align:center;margin:8px 0">Ingen runder ennå i fritt spill.</p>')}
 $("stDaily").onclick=()=>showStats("daily");$("stFree").onclick=()=>showStats("free");
 $("statb").onclick=()=>{showStats(mode==="free"?"free":"daily");$("statd").showModal()};
 
