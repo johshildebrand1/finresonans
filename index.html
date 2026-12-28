@@ -1111,7 +1111,40 @@ const SONGS = [
 ["Siri Nilsen", "Jeg vet"],
 ["Bjørn Eidsvåg", "Skyfri himmel"],
 ["Gabrielle", "Regn fra blå himmel"],
-["Kristian Kristensen", "Gressholmen"]
+["Kristian Kristensen", "Gressholmen"],
+// Lagt til 28.12.2026: spillelisten «Norske sanger som er 10/10» + Erik og Kriss
+["Ravi & DJ Løv", "E-Ore"],
+["Arif", "Flammer"],
+["Øyen Holding", "Gelendewagen 1982"],
+["Gjenfødt Kultur", "AFRODITES SUITE"],
+["CC Cowboys", "Tigergutt"],
+["Gaute Ormåsen", "Kjærlighet er mer enn forelskelse"],
+["Jahn Teigen", "Det vakreste som fins"],
+["Kaveh", "Snufs"],
+["deLillos", "Neste sommer"],
+["Trond-Viggo Torgersen", "Tenke sjæl"],
+["Cir.Cuz", "Radio"],
+["Finn Kalvik", "Aldri i livet"],
+["Ravi & DJ Løv", "Utadæsjælåplevelse"],
+["ULD", "Fra en annen virkelighet"],
+["Erik og Kriss", "Dra tilbake"],
+["UNDERGRUNN", "Plastikk rap"],
+["Marstein", "MONEY"],
+["Trang Fødsel", "Kursiv"],
+["Lars Kilevold", "Livet er for kjipt"],
+["deLillos", "Min beibi dro avsted"],
+["Karpe", "Tusen tegninger"],
+["Erik og Kriss", "Den låta"],
+["The Kids", "Hun er forelska i lærer'n"],
+["Cezinando", "Kokt à la mode"],
+["Ravi & DJ Løv", "Dødsøt"],
+["Lars Vaular", "Øynene lukket"],
+["ULD", "Vondt å vende"],
+["Marstein", "DIADEM"],
+["Marstein", "JESUS"],
+["Erik og Kriss", "Ølbriller"],
+["Erik og Kriss", "Etter regnet"],
+["Erik og Kriss", "Lighter"]
 ];
 // Sanger som er tatt ut. De blir liggende i listen så nummereringen (og tidligere dagers sang) ikke endres,
 // men de kan verken trekkes eller velges i søket.
@@ -1210,7 +1243,7 @@ const IDS={"DDE|Vinsjan på kaia": 1635382539, "DDE|Rai-rai": 1635382726, "Åge 
 // Faste Deezer-ID-er for sanger som ikke finnes i iTunes (fra ?sjekk).
 const DZ={"Lars Vaular|Rett opp og ned": 2130826647, "Ylvis|Svenskejævel": 3243274621, "Karpe|SALMALAKS": 1534354332, "Karpe|IBOPROFEN": 1534354302, "Gabrielle|Kan du love å vente": 1365934602, "Cezinando|Er dette alt": 887058242, "Cezinando|Kristoffer Robin": 879792852, "Cezinando|Spøkelser": 879792772, "Cezinando|Rosa sky": 879792802, "Cezinando|Krokodilletårer": 879792792, "TIX|Karantene": 908719442, "TIX|Jævlig": 838637432, "Morgan Sulele|Oppmerksomhet": 1988722897, "Tobias Sten|Fy faen du e deili": 3401800681, "Ballinciaga|Dans på bordet": 1656717622, "Ballinciaga|Beklager": 1701454087, "Ballinciaga|Sigg": 2891533402, "Ballinciaga|En shot": 2129440447, "Ballinciaga|Kjære alkohol": 1773135817, "Ballinciaga|Leve": 2290930025, "Ballinciaga|Dumme kids": 2169707077, "Ari Bajgora|Falle og slå seg": 3363652041, "Ari Bajgora|Utested": 2813140062, "Ari Bajgora|Hvis jeg kunne fly": 3363652061, "Ari Bajgora|Situasjon": 2717614112, "Ari Bajgora|Alt du trenger": 3363652021, "Ari Bajgora|Koster å være kar": 3363652031, "Ari Bajgora|Stjernestøv": 3363652071, "Ari Bajgora|Dopamin": 3363652121, "UNDERGRUNN|Italia": 1702334287, "UNDERGRUNN|Michelin stjerner": 2225444737, "UNDERGRUNN|Klikk": 2225444797, "UNDERGRUNN|Lenge leve": 2225444767, "UNDERGRUNN|Peroni & Perignon": 1702334357, "UNDERGRUNN|Tenke sjæl": 2756830761, "UNDERGRUNN|Jeg vet": 2225444727, "UNDERGRUNN|Zanotti": 2225444757, "UNDERGRUNN|Pilestredet": 3335992031, "UNDERGRUNN|Egoland": 2225444717, "Rotlaus|Vakker og vill": 3110213951, "Rotlaus|Gatelongs": 3110287061, "Halva Priset|Den fineste Chevy'n": 1241088262, "Halva Priset|Hæljetur": 1398186272, "GOLF|Sees igjen": 2997297701, "GOLF|Damn, du ser bra ut!": 3930204751, "GOLF|Ekko": 3324775381, "GOLF|Gatene": 3930204761, "GOLF|Juniregnet": 3578919551, "Broiler|Det eneste jeg vil er å ha det fett": 2075320707, "Broiler|Når du slår ut håret blir jeg slått ut": 2608994322, "Delara|Sjelen": 3817735961, "lille Caesar|hva om jeg slutta å bry meg": 2747833211, "Arif|Hvem er hun": 698785502, "Arif|Alene": 364825531, "Marstein|SAMMEN": 3050733401, "Marstein|Sommerhus": 2310224015, "Marstein|SAVNER ET MENNESKE": 4265125152, "Marstein|FORMIDABEL": 4351272992, "Roc Boyz|Seriøs": 2668853592, "Roc Boyz|Vil ikke dele": 3557977431, "Roc Boyz|Lys levende": 3557977381, "Makosir|I et annet liv": 4338336542, "Fjellrev|Birra": 4220564992, "Sandra Lyng|Dum i haue": 2400162365, "Herman Flesvig|Haugenstua": 846122082, "Cir.Cuz|Denne sommer'n": 3001286581, "Cir.Cuz|Snakk spansk til meg": 3001295621, "Karpe|Kunsten å være inder": 579024372, "Cezinando|Hore og madonna": 879792842, "Cezinando|Jeg bare synes du skulle ha hørt på meg": 887058232, "Arif|Gutter snakker aldri sammen": 1711185357, "Arif|Eskimoblod": 758849472, "Arif|Jugekors": 1711185337, "Musti|Lykke til pappa": 3792394712, "Kamelen|Vil ba vekk": 675922132, "Kamelen|TILBAKE I CITY": 1174527782, "Kamelen|Boys i d blå": 2410380665, "Kamelen|Benzin": 2500930001, "Jonas Benyoub|TRILLE": 2255707417, "Jonas Benyoub|Elven": 3126619211, "UNDERGRUNN|Tipp topp": 1702334277, "UNDERGRUNN|Bruttern bror": 1702334337, "UNDERGRUNN|Memoarer": 3335992021, "UNDERGRUNN|Forord": 3335991941, "UNDERGRUNN|Libretto i A": 3335991981, "GOLF|Smørblomst": 4336433092, "GOLF|Positiv": 3396427591, "GOLF|Helaften": 2759074261, "GOLF|Hvis han kjenner deg så godt": 4336433172, "Marstein|3 VISE MENN": 3050733421, "Marstein|KUNSTNER": 4351273052, "Marstein|VIS MEG DIN VERDEN": 3050733291, "Marstein|Matrisen": 2655162512, "Marstein|MIDNATTSSOL": 4351273002, "Ari Bajgora|Kanskje til nytte": 3363652011, "Ari Bajgora|Sirkler & Kvadrater": 3363652051, "Ari Bajgora|Løsningsorienterte": 2524698161, "Ari Bajgora|Oslo, 30. aug": 3363652091, "Ramón|STØGG": 4064965971, "Bargee|Dum & deilig": 2968204601, "Jon Ranes|Tusen tanker": 1920890467, "Tøyen Holding|247": 1662771522, "Lars Vaular|Panorama": 145431858, "Gjenfødt Kultur|DER TORNER GROR": 1903266337, "Gjenfødt Kultur|lukket akkør.": 1606097432, "Gjenfødt Kultur|SIDESPRANG": 1903266367, "Gjenfødt Kultur|ubetinga.21/25": 4051562551, "Metropolen|Kids med opiater": 4014191531, "Makosir|SOS": 4034957861, "TIX|Ulovlig": 3410545071, "Halva Priset|Kompis": 1624013932, "Hkeem|Fy faen": 145431796, "Soppgirobygget|Domen 2019": 4335786602, "Søte & Rare|Bærum Bitches (Mannschaft)": 3052046161, "The Bausa|Sølvskje": 2733441471, "The Bausa|Overfladisk": 3264700271, "Karpe|SAS PLUS / SAS PUSSY": 631915802, "Staysman & Lazz|Fredag": 964562302, "Broiler|Åtte shots": 1863923477, "Arif Murakami|(Åh) Tåmy, Tåmy": 2063486157, "Ari Bajgora|Mari&Hannah": 3363652111, "Fjellrev|Jeg vil ha (Parlamentet)": 3715321822, "Linda Vidala|Bængshot": 357768911, "Roc Boyz|Sett deg ned": 2668853602, "Amara|Putt diamanter opp": 3607479402, "GOLF|Blendende lys": 3878636511, "Mars|Jeg bruker ikke kondom": 680703522, "Fjellrev|På meg": 3297459581, "Den BB|På kroken": 122271836, "Delara|Trist masochist": 3974704361, "Karpe|BARAF/FAIRUZ": 1534354342, "Karpe|IBN ADAM": 1534354312, "Jokke & Valentinerne|Her kommer vinteren": 4705371, "Jokke & Valentinerne|Sola skinner": 4687324, "Jokke & Valentinerne|To fulle menn": 4687330, "Aiba|Fredag": 1957275127, "Cezinando|Grimaser": 879792812, "deLillos|Smak av honning": 680359512, "GOLF|Puslespillet": 3578919531, "Karpe|skittles": 695926302, "Makosir|Jessica": 3861533471, "MARS|jeg er lei meg": 680703542, "Marstein|1877": 2021992277, "Marstein|Frida Kahlo": 1920680697, "Marstein|Paradox Freestyle": 3454441871, "Plaza|Røde rubin": 2833142552, "Puls|Danser på kanten": 3837324411, "Razika|Om igjen": 93209628, "Roc Boyz|Bonanza": 2662233322, "Roc Boyz|Creem": 2662233312, "Tyr|Månen": 2460705625, "UNDERGRUNN|Schnogodidougudugidoubudibow": 2756830771, "UNDERGRUNN|Skandinarnia": 3335991971, "Vilde og Anna|Vestlandet": 579028652, "Zimmermann|Ole Lukkøye": 3184860981, "Klovner i Kamp|Langt å gå": 582667752, "Odd Nordstoga|Bestevenn": 13787521, "Odd Nordstoga|Ein farfar i livet": 13787522};
 // Navn artistene har i katalogene, når de skiller seg fra navnet i spillet.
-const ALIAS={"DDE":"D.D.E.","Arif":"Arif Murakami"};
+const ALIAS={"DDE":"D.D.E.","Arif":"Arif Murakami","Kaveh":"Kaveh Ali Mohammad","Øyen Holding":"Øyen Holding & Ivar Strå"};
 const idOf=t=>t&&(t.trackId||(String(t.trackViewUrl||"").match(/[?&]i=(\d+)/)||[])[1])||null;
 // Streng sammenligning: artisten må være en av de krediterte, og tittelen må starte likt.
 function artistOk(song,name){const want=[song[0].split(/ & | og /i)[0],song[0],ALIAS[song[0]]||""].filter(Boolean).map(norm);
@@ -1674,7 +1707,7 @@ function setVideo(on){document.body.classList.toggle("video",on);$("brandName").
 const VIDEO=/[?&]video/.test(location.search)||store.get("video",false);
 if(VIDEO)setVideo(true);
 $("vidb").onclick=()=>setVideo(!document.body.classList.contains("video"));
-if(!VIDEO&&!/[?&](sjekk|lytt)/.test(location.search)&&!store.get("seenHelp",false)){$("help").showModal();store.set("seenHelp",true)}
+if(!VIDEO&&!/[?&](sjekk|lytt|vors)/.test(location.search)&&!store.get("seenHelp",false)){$("help").showModal();store.set("seenHelp",true)}
 // Bytter du fane eller app, stopper lyden, og lynrunde-klokken står stille til du er tilbake.
 audio.addEventListener("timeupdate",()=>{if(playing&&audio.currentTime>=clipLen())stop()});
 // I lynrunden går klokka videre, men lyden stopper mens fanen er skjult og fortsetter når du er tilbake.
@@ -1758,6 +1791,119 @@ function lyttListe(){
   $("lyClose").onclick=()=>{stopAll();box.remove();try{history.replaceState(null,"",location.pathname)}catch(e){}}}
 // ---------- Sjekk av sanglisten (åpne siden med ?sjekk) ----------
 // Sjekker hver sang: fast iTunes-ID, ellers iTunes-søk, ellers Deezer. Resultatet lastes ned og sendes til Claude.
+// ---------- Vors: Bomben (?vors) ----------
+function vorsModus(){
+  const LUNTE={kort:[105,135],middels:[225,255],lang:[285,315]},ARW='<svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg>';
+  const cfg=Object.assign({lunte:"kort"},store.get("vorsB4",{}));
+  const V={pool:[],pi:-1,end:0,live:false,au:{},cur:null,busy:true,pick:null,hi:-1,iv:0,T:0,runder:0};
+  const plate=(document.querySelector("#play img")||{}).src||"",logo=document.querySelector(".brand");
+  const box=document.createElement("div");box.id="bomb";
+  box.innerHTML=`<style>
+#bomb{position:fixed;inset:0;z-index:98;overflow:auto;background:var(--bg);transition:background .6s;display:flex;flex-direction:column;align-items:center}
+#bomb [hidden]{display:none!important}
+#bomb .bsub{animation:none}#bomb.tikk .bsub{animation:btikk 1s ease-in-out infinite}@keyframes btikk{50%{opacity:.35}}
+#bomb .bstage{display:grid;place-items:center;padding:4px 0}
+#bomb .bplay{width:min(52vw,210px);height:min(52vw,210px);border:0;border-radius:50%;padding:0;background:transparent;position:relative;display:grid;place-items:center;box-shadow:0 10px 18px #0004;cursor:default}
+#bomb .bplay:hover{background:transparent}#bomb .bplay img{position:absolute;inset:0;width:100%;height:100%}
+#bomb.spiller .bplay img{animation:spin 3.2s linear infinite}
+#bomb .bplay span{position:relative;width:22px;height:22px;border-radius:50%;background:#111;opacity:.88}
+#bomb .bmsg{min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;text-align:center;font-size:16px;line-height:1.25;background:var(--box);border:1.5px solid var(--ink)}
+#bomb .bmsg b{font-size:20px;font-weight:400}
+#bomb .bmsg.ok,#bomb .bmsg.no,#bomb .bmsg.skip{color:#fff;animation:pop .25s ease-out}#bomb .bmsg.ok{background:var(--ok)}#bomb .bmsg.no{background:var(--bad)}#bomb .bmsg.skip{background:#3a3a3a}
+#bq{width:100%;height:50px;border:1.5px solid var(--ink);border-radius:0;background:var(--box);color:var(--ink);font:17px "PlainAmp","Playfair Display",Georgia,serif;padding:0 14px}
+#bomb.fok #bq{box-shadow:0 0 0 4px var(--ok)}#bomb.fno #bq{box-shadow:0 0 0 4px var(--bad)}
+#blist{position:absolute;top:54px;left:0;right:0;background:var(--box);border:1.5px solid var(--ink);max-height:260px;overflow:auto;z-index:5}
+#blist div{padding:10px 14px;cursor:pointer;font-size:16px;border-bottom:1px solid #ddd}#blist div:hover,#blist div.hi{background:#f3f0ea}
+#bsub{flex:1;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}#bsub .arw{width:30px;height:14px;margin:0}
+#bomb .bwide{width:100%;min-height:52px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+#bomb .lyncard p{margin:6px 0}#bomb .lyncard .hint{font-size:14px;color:var(--mute)}
+#bomb .mode{margin:10px 0 4px}#bomb .mode button{min-height:38px}
+#bomb.boom{background:var(--bad)}#bomb .bbig{font-size:clamp(64px,20vw,110px);line-height:1;margin:4px 0 2px;font-weight:400}
+#bomb.shake main{animation:bshake .5s}@keyframes bshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(max-width:859px){#bomb.igang .bplay{width:min(34vw,140px);height:min(34vw,140px)}}
+#bomb .bplay{transition:width .3s,height .3s}
+#bomb .bcol{display:flex;flex-direction:column;gap:12px}
+@media(min-width:860px){#bomb .bplay{width:min(40vh,320px);height:min(40vh,320px)}#bomb .bstage{padding:24px 0}}
+</style>
+<header>${logo?logo.outerHTML:""}<button class="icon" id="bExit">Til spillet</button></header>
+<main>
+ <div class="bcol"><div class="box titlebox"><h1 id="bTitle">Bomben</h1><p class="bsub" id="bSub">SEND TELEFONEN RUNDT</p></div>
+ <div class="bstage"><button class="bplay" tabindex="-1" aria-hidden="true"><img src="${plate}" alt=""><span></span></button></div></div>
+ <div class="bcol">
+ <section id="bStart" class="box lyncard">
+  <h2>Hvem sitter igjen med bomben?</h2>
+  <p>Telefonen går rundt i ringen. Gjett sangen riktig, så kan du sende den videre. Feil svar gir deg bare en ny sang.</p>
+  <p>Et sted bak skjermen tikker en bombe. Den som holder telefonen når den smeller, taper og drikker.</p>
+  <div class="mode" id="bLun"><button data-l="kort">Opptil 4</button><button data-l="middels">4–8</button><button data-l="lang">8+</button></div>
+  <p class="hint" id="bLunTxt"></p>
+  <button id="bGo" class="bwide" style="margin-top:6px">Tenn lunta ${ARW}</button>
+ </section>
+ <section id="bGame" hidden style="display:flex;flex-direction:column;gap:10px">
+  <div class="bmsg" id="bMsg" aria-live="polite"></div>
+  <div id="bGuess"><div class="guess"><div id="blist" role="listbox" hidden></div><input id="bq" autocomplete="off" placeholder="Søk på tittel eller artist"></div>
+   <div class="acts" style="margin-top:8px"><button id="bSkip">Ny sang</button><button id="bsub" aria-label="Gjett">${ARW}</button></div></div>
+ </section>
+ <section id="bBoom" class="box lyncard" hidden>
+  <p class="bbig">BOOM!</p>
+  <p style="font-size:20px">Den som holder telefonen, taper og drikker.</p>
+  <p class="hint" id="bSang"></p>
+  <button id="bAgain" class="bwide" style="margin-top:8px">Ny runde ${ARW}</button>
+ </section>
+ </div>
+</main>`;
+  document.body.appendChild(box);document.title="resonans – Bomben";
+  const q=id=>box.querySelector("#"+id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const tint=()=>{box.style.background=PALETTE[Math.floor(Math.random()*PALETTE.length)]};tint();
+  const CHK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  function lunte(){box.querySelectorAll("#bLun button").forEach(b=>b.classList.toggle("on",b.dataset.l===cfg.lunte));q("bLunTxt").textContent="Antall spillere. Bomben smeller etter ca. "+{kort:"2",middels:"4",lang:"5"}[cfg.lunte]+" minutter."}
+  q("bLun").onclick=e=>{const b=e.target.closest("button");if(!b)return;cfg.lunte=b.dataset.l;store.set("vorsB4",cfg);lunte()};lunte();
+  q("bExit").onclick=()=>{location.href=location.pathname};
+  function lagPool(){const sett=new Set(store.get("vorsSett",[])),c=[];
+    for(let i=0;i<SONGS.length;i++){if(!live(i))continue;const k=songKey(i);if(!IDS[k]&&!DZ[k])continue;c.push({i,r:Math.pow(Math.random(),1/(WEIGHT[i]*(sett.has(k)?0.05:1)))})}
+    c.sort((a,b)=>b.r-a.r);const a=[],b=[],brukt=new Set();for(const x of c){const ar=SONGS[x.i][0];(brukt.has(ar)?b:a).push(x.i);brukt.add(ar)}return a.concat(b)}
+  V.pool=lagPool();
+  function hent(j){const i=V.pool[j%V.pool.length];if(i==null)return;cachedLookup(i).then(t=>{if(t&&!V.au[i]){const a=new Audio();a.preload="auto";a.src=t.previewUrl;a.load();V.au[i]=a;warm(t)}}).catch(()=>{})}
+  hent(0);hent(1);hent(2);
+  function vis(id){["bStart","bGame","bBoom"].forEach(x=>q(x).hidden=x!==id);box.scrollTop=0}
+  const msg=(cls,html)=>{const m=q("bMsg");m.className="bmsg "+(cls||"");m.innerHTML=html};
+  function tenn(){const [a,b]=LUNTE[cfg.lunte];V.end=performance.now()+(a+Math.random()*(b-a))*1000;V.live=true;V.runder++;
+    box.classList.remove("boom","shake");box.classList.add("tikk","igang");tint();q("bTitle").textContent="Bomben";q("bSub").textContent="BOMBEN TIKKER …";
+    clearInterval(V.iv);V.iv=setInterval(()=>{if(V.live&&performance.now()>=V.end)bom()},100);vis("bGame");nySang("Gjett sangen for å sende telefonen videre")}
+  q("bGo").onclick=tenn;q("bAgain").onclick=tenn;
+  function stopp(){clearTimeout(V.T);const a=V.cur!=null&&V.au[V.cur];if(a){a.pause();a.onended=null}box.classList.remove("spiller")}
+  async function nySang(tekst){stopp();V.busy=true;if(tekst)msg("",tekst);
+    q("bq").value="";q("blist").hidden=true;V.pick=null;box.classList.remove("fok","fno");
+    let i=null,t=null;for(let k=0;k<6;k++){V.pi++;i=V.pool[V.pi%V.pool.length];hent(V.pi+1);hent(V.pi+2);try{t=await cachedLookup(i)}catch(e){t=null}if(!V.live)return;if(t)break}
+    if(!t){msg("","Fant ingen sang. Trykk «Ny sang».");V.busy=false;return}
+    if(!V.au[i]){const a=new Audio();a.src=t.previewUrl;V.au[i]=a}
+    V.cur=i;const a=V.au[i];a.currentTime=0;
+    a.onended=()=>{if(V.live&&V.cur===i&&!V.busy){V.busy=true;msg("skip",`<b>Klippet er slutt</b> Det var ${esc(SONGS[i][1])} – ${esc(SONGS[i][0])}`);V.T=setTimeout(()=>nySang(),1400)}};
+    a.play().catch(()=>{});box.classList.add("spiller");V.busy=false;q("bq").focus()}
+  function svar(g){if(V.busy||!V.live||V.cur==null)return;V.busy=true;
+    const i=V.cur,ans=SONGS[i],ok=g>=0&&(g===i||(norm(SONGS[g][0])===norm(ans[0])&&norm(SONGS[g][1])===norm(ans[1])));
+    const sang=esc(ans[1])+" – "+esc(ans[0]);q("blist").hidden=true;box.classList.add(ok?"fok":"fno");
+    const sett=store.get("vorsSett",[]);sett.push(songKey(i));store.set("vorsSett",sett.slice(-250));
+    if(ok){stopp();msg("ok",`<b>${CHK}Riktig!</b> ${sang}`);
+      V.T=setTimeout(()=>{if(V.live)nySang("<b>Send videre!</b> Neste sang spiller allerede")},800)}
+    else{msg(g===-1?"skip":"no",`<b>${g===-1?"Ny sang":"Feil"}</b> Det var ${sang}`);V.T=setTimeout(()=>{if(V.live)nySang()},g===-1?900:1300)}}
+  function bom(){if(!V.live)return;V.live=false;clearInterval(V.iv);const i=V.cur,spilte=i!=null;stopp();V.cur=null;
+    try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}
+    box.classList.remove("tikk","igang");box.style.background="";box.classList.add("boom");q("bSub").textContent=`RUNDE ${V.runder}`;
+    q("bSang").textContent=spilte?`Sangen var ${SONGS[i][1]} – ${SONGS[i][0]}.`:"";
+    vis("bBoom");void box.offsetWidth;box.classList.add("shake")}
+  function liste(){const m=matches(q("bq").value);V.hi=-1;V.pick=null;
+    q("blist").innerHTML=m.map(o=>`<div data-i="${o.i}" role="option">${esc(label(o.s))}</div>`).join("");q("blist").hidden=!m.length}
+  function velg(i){V.pick=i;q("bq").value=label(SONGS[i]);q("blist").hidden=true;gjett()}
+  function gjett(){if(V.busy)return;let i=V.pick;
+    if(i==null){const m=matches(q("bq").value);if(m.length===1)i=m[0].i;else{msg("","Velg en sang fra listen.");return}}
+    svar(i)}
+  q("bq").oninput=liste;
+  q("bq").onkeydown=e=>{const it=[...q("blist").children];
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!it.length)return;e.preventDefault();V.hi=(V.hi+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((d,k)=>d.classList.toggle("hi",k===V.hi));it[V.hi].scrollIntoView({block:"nearest"})}
+    else if(e.key==="Enter"){e.preventDefault();if(V.hi>=0&&it[V.hi])velg(+it[V.hi].dataset.i);else gjett()}};
+  q("blist").onmousedown=e=>{const d=e.target.closest("div[data-i]");if(d){e.preventDefault();velg(+d.dataset.i)}};
+  q("bsub").onclick=gjett;q("bSkip").onclick=()=>svar(-1);
+}
 async function sjekkListe(){
   const box=document.createElement("div");
   box.style.cssText="position:fixed;inset:0;z-index:99;background:#fff;overflow:auto;padding:24px;font:15px/1.5 system-ui,sans-serif;color:#111";
@@ -1781,7 +1927,7 @@ async function sjekkListe(){
   $("sjS").textContent=`Ferdig: iTunes ${Object.keys(res.itunes).length} · Deezer ${Object.keys(res.deezer).length} · ikke funnet ${res.ikkeFunnet.length}. Last ned resultatet og send filen til Claude.`;
   const d=$("sjD");d.style.display="inline-block";d.onclick=()=>{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"}));const l=document.createElement("a");l.href=u;l.download="resonans-sjekk-3.json";l.click()};
   const c=$("sjC");c.style.display="inline-block";c.onclick=()=>navigator.clipboard.writeText(txt).then(()=>c.textContent="Kopiert!")}
-if(/[?&]sjekk/.test(location.search))sjekkListe();else{setModeUI("lyn");startLyn();if(/[?&]lytt/.test(location.search))lyttListe()}
+if(/[?&]sjekk/.test(location.search))sjekkListe();else if(/[?&]vors/.test(location.search))vorsModus();else{setModeUI("lyn");startLyn();if(/[?&]lytt/.test(location.search))lyttListe()}
 }
 </script>
 </body>
