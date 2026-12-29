@@ -536,7 +536,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
 <dialog id="frd">
   <h2 style="margin:0">Toppliste</h2>
   <p class="frsub">Fritt spill · lengste rekke med riktige på rad</p>
-  <div class="stabs" role="tablist"><button role="tab" id="frWeek" class="on">Denne uken</button><button role="tab" id="frAll">All time</button></div>
+  <div class="stabs" role="tablist"><button role="tab" id="frWeek" class="on">I dag</button><button role="tab" id="frAll">All time</button></div>
   <p id="frMsg" class="frmsg"></p>
   <ol id="frList"></ol>
   <p id="frMe" class="frme"></p>
@@ -1756,10 +1756,10 @@ async function frOpen(){FR.edit=false;$("frJoin").hidden=true;if(!$("frd").open)
   try{FR.data=await rpc("get_streak_board",{p_device:devId()});$("frMsg").textContent="";frRender()}catch(e){$("frMsg").textContent="Fikk ikke hentet topplisten akkurat nå."}}
 function frRender(){const d=FR.data;if(!d)return;const wk=FR.tab==="week";
   $("frWeek").classList.toggle("on",wk);$("frAll").classList.toggle("on",!wk);
-  const rows=(wk?d.week:d.all).slice(0,10),me=wk?d.weekMe:d.allMe,pic=platePic();
+  const rows=(wk?(d.day||d.week||[]):d.all).slice(0,10),me=wk?(d.dayMe||d.weekMe):d.allMe,pic=platePic();
   if(me&&!rows.some(x=>x.me))rows.push({gap:true},Object.assign({},me,{me:true}));
   const li=x=>x.gap?'<li class="gap" aria-hidden="true">⋯</li>':`<li class="${x.me?"me":""}"><span class="r">${x.rank}.</span><span class="n">${esc(x.nick)}</span><span class="p"><i class="tierp t${tierOf(x.best)}"><img src="${pic}" alt=""></i>${x.best}</span></li>`;
-  $("frList").innerHTML=rows.length?rows.map(li).join(""):`<li><span class="n" style="color:var(--mute)">${wk?"Ingen har 3 på rad ennå denne uken.":"Ingen har 3 på rad ennå."}</span></li>`;
+  $("frList").innerHTML=rows.length?rows.map(li).join(""):`<li><span class="n" style="color:var(--mute)">${wk?"Ingen har 3 på rad ennå i dag.":"Ingen har 3 på rad ennå."}</span></li>`;
   const nick=store.get("nick","");
   $("frMe").innerHTML=(me?"":"Du kommer med når du har 3 på rad. ")+(nick&&!FR.edit?`<span style="color:var(--mute)">Spiller som ${esc(nick)} · <a href="#" class="frren frlink">endre navn</a></span>`:"")}
 $("frWeek").onclick=()=>{FR.tab="week";frRender()};$("frAll").onclick=()=>{FR.tab="all";frRender()};
