@@ -1888,7 +1888,7 @@ function setVideo(on){document.body.classList.toggle("video",on);$("brandName").
 const VIDEO=/[?&]video/.test(location.search)||store.get("video",false);
 if(VIDEO)setVideo(true);
 $("vidb").onclick=()=>setVideo(!document.body.classList.contains("video"));
-if(!VIDEO&&!/[?&](sjekk|lytt|vors)/.test(location.search)&&!store.get("seenHelp",false)){$("help").showModal();store.set("seenHelp",true)}
+if(!VIDEO&&!/[?&](sjekk|lytt|vors|nytt(å|a|%C3%A5)r)/i.test(location.search)&&!store.get("seenHelp",false)){$("help").showModal();store.set("seenHelp",true)}
 // Bytter du fane eller app, stopper lyden, og lynrunde-klokken står stille til du er tilbake.
 audio.addEventListener("timeupdate",()=>{if(playing&&audio.currentTime>=clipLen())stop()});
 // I lynrunden går klokka videre, men lyden stopper mens fanen er skjult og fortsetter når du er tilbake.
@@ -2100,6 +2100,233 @@ function vorsModus(){
   q("blist").onmousedown=e=>{const d=e.target.closest("div[data-i]");if(d){e.preventDefault();velg(+d.dataset.i)}};
   q("bsub").onclick=gjett;q("bSkip").onclick=()=>svar(-1);
 }
+// ---------- Nyttårsduell (?nyttår): lag mot lag, mobilene kobles til verten via Supabase Realtime ----------
+function nyttarModus(){
+  const qs=new URLSearchParams(location.search),ROM=(qs.get("rom")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
+  const LOKAL=qs.has("lokal");// test: samme nettleser, flere faner
+  const POENG=[6,5,4,3,2,1],ARW='<svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg>';
+  const CHK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const plate=(document.querySelector("#play img")||{}).src||"",logo=document.querySelector(".brand");
+  const erVert=!ROM,box=document.createElement("div");box.id="ny";
+  box.innerHTML=`<style>
+#ny{position:fixed;inset:0;z-index:98;overflow:auto;background:var(--bg);transition:background .6s;display:flex;flex-direction:column;align-items:center}
+#ny [hidden]{display:none!important}
+#ny .ncol{display:flex;flex-direction:column;gap:12px}
+#ny .nstage{display:grid;place-items:center;padding:4px 0}
+#ny .nplay{width:min(48vw,200px);height:min(48vw,200px);border:0;border-radius:50%;padding:0;background:transparent;position:relative;display:grid;place-items:center;box-shadow:0 10px 18px #0004}
+#ny .nplay:hover{background:transparent}#ny .nplay img{position:absolute;inset:0;width:100%;height:100%}
+#ny.spiller .nplay img{animation:spin 3.2s linear infinite}
+#ny .nplay span{position:relative;width:22px;height:22px;border-radius:50%;background:#111;opacity:.88}
+@media(min-width:860px){#ny .nplay{width:min(38vh,300px);height:min(38vh,300px)}#ny .nstage{padding:18px 0}}
+#ny .nbar{position:relative;height:12px;border:1.5px solid var(--ink);background:var(--box)}#ny .nbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+#ny .nbar u{position:absolute;top:0;bottom:0;width:1.5px;background:var(--ink);opacity:.35}
+#ny .nlen{text-align:center;font-size:15px;margin:-4px 0 0}
+#ny .nmsg{min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;text-align:center;font-size:16px;line-height:1.25;background:var(--box);border:1.5px solid var(--ink)}
+#ny .nmsg b{font-size:20px;font-weight:400}
+#ny .nmsg.ok,#ny .nmsg.no,#ny .nmsg.skip{color:#fff;animation:pop .25s ease-out}#ny .nmsg.ok{background:var(--ok)}#ny .nmsg.no{background:var(--bad)}#ny .nmsg.skip{background:#3a3a3a}
+#ny .lyncard p{margin:6px 0}#ny .lyncard .hint{font-size:14px;color:var(--mute)}
+#ny .nwide{width:100%;min-height:52px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+#ny .nrow{display:flex;gap:8px}#ny .nrow>*{flex:1}
+#ny input.nin{width:100%;height:48px;border:1.5px solid var(--ink);border-radius:0;background:var(--box);color:var(--ink);font:17px "PlainAmp","Playfair Display",Georgia,serif;padding:0 12px;box-sizing:border-box}
+#ny .nteams{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+#ny .nteam{display:flex;gap:8px;align-items:center}#ny .nteam .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+#ny .nteam small{flex:none;font-size:13px;color:var(--mute);min-width:70px;text-align:right}
+#ny .ncode{font-size:clamp(44px,10vw,72px);letter-spacing:.18em;text-align:center;line-height:1;margin:6px 0 2px}
+#ny .nqr{display:grid;place-items:center;margin:6px 0}#ny .nqr svg{width:min(56vw,200px);height:auto;background:#fff}
+#ny .nurl{text-align:center;font-size:14px;word-break:break-all;color:var(--mute)}
+#ny .nscore{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#ny .nscore li{display:flex;align-items:center;gap:10px;background:var(--box);border:1.5px solid var(--ink);padding:8px 12px;font-size:18px}
+#ny .nscore li .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}
+#ny .nscore li b{margin-left:auto;font-weight:400;font-size:24px;font-variant-numeric:tabular-nums}
+#ny .nscore li.lock{opacity:.5}#ny .nscore li.win{background:#fbf3df}
+#ny .nscore li small{color:var(--mute);font-size:13px}
+#ny .nrev{display:flex;gap:14px;align-items:center}#ny .nrev img{width:110px;height:110px;object-fit:cover;border:1.5px solid var(--ink);flex:none;background:#eee}
+#ny .nrev h2{margin:0;font-weight:400;font-size:26px;line-height:1.1}#ny .nrev p{margin:4px 0 0}
+#ny .npick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#ny .npick button{min-height:56px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+#ny .npick button.on{background:var(--ink);color:#fff}
+#ny .nguess{position:relative}#nyq{width:100%;height:52px;border:1.5px solid var(--ink);border-radius:0;background:var(--box);color:var(--ink);font:17px "PlainAmp","Playfair Display",Georgia,serif;padding:0 14px;box-sizing:border-box}
+#nylist{position:absolute;top:56px;left:0;right:0;background:var(--box);border:1.5px solid var(--ink);max-height:260px;overflow:auto;z-index:5}
+#nylist div{padding:12px 14px;cursor:pointer;font-size:16px;border-bottom:1px solid #ddd}#nylist div:hover,#nylist div.hi{background:#f3f0ea}
+#ny .nbig{font-size:clamp(30px,8vw,46px);line-height:1.1;text-align:center;margin:4px 0;font-weight:400}
+#ny .nteamtag{display:inline-flex;align-items:center;gap:8px;background:var(--box);border:1.5px solid var(--ink);padding:4px 12px;font-size:16px;align-self:center}
+#ny .nteamtag .dot{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink)}
+#ny .ndim{opacity:.55;pointer-events:none}
+</style>
+<header>${logo?logo.outerHTML:""}<button class="icon" id="nyExit">Til spillet</button></header>
+<main id="nyMain"></main>`;
+  document.body.appendChild(box);document.title="resonans – Nyttårsduell";
+  const $n=id=>box.querySelector("#"+id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const FARGER=["#e0b84a","#d9534f","#4f8fd9","#5cb85c","#9b6bd6","#ef8f3a"];
+  const tint=()=>{box.style.background=PALETTE[Math.floor(Math.random()*PALETTE.length)]};tint();
+  $n("nyExit").onclick=()=>{location.href=location.pathname};
+  const MAIN=$n("nyMain");
+
+  // ---- transport: Supabase Realtime (broadcast), eller BroadcastChannel ved ?lokal ----
+  function kanal(code,onMsg,onStatus){
+    const name="resonans-nyttar-"+code;
+    if(LOKAL){const bc=new BroadcastChannel(name);bc.onmessage=e=>onMsg(e.data);setTimeout(()=>onStatus("ok"),50);return{send:m=>bc.postMessage(m),close:()=>bc.close()}}
+    let ch=null,ready=false;const kø=[];
+    const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";
+    s.onload=()=>{try{const cl=window.supabase.createClient(SB_URL,SB_KEY);
+      ch=cl.channel(name,{config:{broadcast:{self:false,ack:false}}});
+      ch.on("broadcast",{event:"m"},({payload})=>onMsg(payload)).subscribe(st=>{
+        if(st==="SUBSCRIBED"){ready=true;onStatus("ok");kø.splice(0).forEach(m=>ch.send({type:"broadcast",event:"m",payload:m}))}
+        else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED"){ready=false;onStatus("feil")}})}catch(e){onStatus("feil")}};
+    s.onerror=()=>onStatus("feil");document.head.appendChild(s);
+    return{send:m=>{if(ready)ch.send({type:"broadcast",event:"m",payload:m});else{kø.push(m);if(kø.length>30)kø.shift()}},close:()=>{try{ch&&ch.unsubscribe()}catch(e){}}}}
+
+  if(erVert)vert();else mobil();
+
+  // =================== VERT (TV/laptop) ===================
+  function vert(){
+    const A="ABCDEFGHJKLMNPRSTUVWXYZ",code=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join("");
+    const join=location.origin+location.pathname+"?nytt%C3%A5r&rom="+code;
+    const G={ph:"lobby",teams:[{n:"Lag 1",p:0},{n:"Lag 2",p:0}],mem:{},no:0,tot:15,stage:0,locked:[],last:null,rev:null,pool:[],cur:null,au:{},v:0,status:"…",t:null};
+    let link=null,hb=0,raf=0;
+    MAIN.innerHTML=`<div class="ncol"><div class="box titlebox"><h1>Nyttårsduell</h1><p id="nySub">LAG MOT LAG · ROM ${code}</p></div>
+      <div class="nstage"><button class="nplay" id="nyPlate" tabindex="-1"><img src="${plate}" alt=""><span></span></button></div>
+      <div id="nyBarW" hidden><div class="nbar"><i id="nyFill"></i>${CLIPS.slice(0,5).map(c=>`<u style="left:${c/MAX*100}%"></u>`).join("")}</div><p class="nlen" id="nyLen"></p></div></div>
+      <div class="ncol" id="nyRight"></div>`;
+    const R=$n("nyRight");
+    function lagPool(){const c=[];for(let i=0;i<SONGS.length;i++){if(!live(i))continue;const k=songKey(i);if(!IDS[k]&&!DZ[k])continue;c.push({i,r:Math.pow(Math.random(),1/WEIGHT[i])})}
+      c.sort((a,b)=>b.r-a.r);const out=[],brukt=new Set();for(const x of c){const a=SONGS[x.i][0];if(brukt.has(a))continue;brukt.add(a);out.push(x.i);if(out.length>=80)break}return out}
+    function hent(j){const i=G.pool[j];if(i==null)return;cachedLookup(i).then(t=>{if(t&&!G.au[i]){const a=new Audio();a.preload="auto";a.src=t.previewUrl;a.load();G.au[i]=a;warm(t)}}).catch(()=>{})}
+    function medl(t){return Object.values(G.mem).filter(m=>m.team===t).map(m=>m.name)}
+    function state(){return{t:"s",ph:G.ph,code,v:++G.v,teams:G.teams.map((x,k)=>({n:x.n,p:x.p,m:medl(k)})),no:G.no,tot:G.tot,stage:G.stage,pts:POENG[G.stage],locked:G.locked,last:G.last,rev:G.rev}}
+    const send=()=>{if(link)link.send(state())};
+    link=kanal(code,msg=>{if(!msg||msg.t==="s")return;
+      if(msg.t==="hei"){send()}
+      else if(msg.t==="join"){if(msg.team>=0&&msg.team<G.teams.length){G.mem[msg.id]={name:String(msg.name||"").slice(0,16)||"Anonym",team:msg.team};send();if(G.ph==="lobby")oppdMedl()}}
+      else if(msg.t==="gjett")gjett(msg)},st=>{G.status=st;const h=R.querySelector(".lyncard .hint");if(G.ph==="lobby"&&h)h.textContent=st==="feil"?"Fikk ikke kontakt med tjenesten for mobiler. Dere kan likevel spille: rop svaret, og trykk på laget som tok den.":"Skann koden eller gå til adressen, og velg lag."});
+    hb=setInterval(send,2500);
+    function farge(k){return FARGER[k%FARGER.length]}
+    function lobby(){
+      R.innerHTML=`<section class="box lyncard">
+        <h2>Bli med på mobilen</h2>
+        <p class="hint">${G.status==="feil"?"Fikk ikke kontakt med tjenesten for mobiler. Sjekk nettet og last siden på nytt.":G.status==="ok"?"Skann koden eller gå til adressen, og velg lag.":"Kobler til …"}</p>
+        <div class="nqr" id="nyQr"></div><div class="ncode">${code}</div><p class="nurl">${esc(join.replace("%C3%A5","å"))}</p>
+      </section>
+      <section class="box lyncard"><h2>Lag</h2>
+        <div class="nteams">${G.teams.map((t,k)=>`<div class="nteam"><span class="dot" style="background:${farge(k)}"></span><input class="nin" data-k="${k}" value="${esc(t.n)}" maxlength="18"><small>${medl(k).length?esc(medl(k).join(", ")):"ingen ennå"}</small></div>`).join("")}</div>
+        <div class="nrow"><button id="nyMinus" ${G.teams.length<=2?"disabled":""}>Færre lag</button><button id="nyPlus" ${G.teams.length>=6?"disabled":""}>Flere lag</button></div>
+        <p class="hint" style="margin-top:12px">Antall sanger</p>
+        <div class="mode" id="nyTot">${[10,15,20,30].map(n=>`<button data-n="${n}" class="${n===G.tot?"on":""}">${n}</button>`).join("")}</div>
+        <button id="nyStart" class="nwide" style="margin-top:10px">Start duellen ${ARW}</button>
+        <p class="hint" id="nyHint"></p>
+      </section>
+      <section class="box lyncard"><h2>Slik spiller dere</h2><p>Platen spiller et klipp på denne skjermen. Lagene søker på mobilen, og det første laget som svarer riktig, tar sangen.</p><p>Riktig på første klipp gir 6 poeng, deretter 5, 4, 3, 2 og 1. Svarer et lag feil, er de ute til neste klipp.</p></section>`;
+      qr();
+      R.querySelectorAll(".nteam input").forEach(inp=>inp.oninput=()=>{G.teams[+inp.dataset.k].n=inp.value.trim()||("Lag "+(+inp.dataset.k+1));clearTimeout(G.t);G.t=setTimeout(send,400)});
+      $n("nyPlus").onclick=()=>{G.teams.push({n:"Lag "+(G.teams.length+1),p:0});send();lobby()};
+      $n("nyMinus").onclick=()=>{G.teams.pop();Object.values(G.mem).forEach(m=>{if(m.team>=G.teams.length)m.team=-1});send();lobby()};
+      $n("nyTot").onclick=e=>{const b=e.target.closest("button");if(!b)return;G.tot=+b.dataset.n;lobby()};
+      $n("nyStart").onclick=start}
+    function oppdMedl(){const sm=R.querySelectorAll(".nteam small");if(sm.length!==G.teams.length){lobby();return}sm.forEach((el,k)=>el.textContent=medl(k).length?medl(k).join(", "):"ingen ennå")}
+    function qr(){const el=$n("nyQr");if(!el)return;const draw=()=>{try{const q=window.qrcode(0,"M");q.addData(join);q.make();el.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){}};
+      if(window.qrcode)draw();else if(!document.getElementById("nyQrJs")){const s=document.createElement("script");s.id="nyQrJs";s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=draw;document.head.appendChild(s)}else setTimeout(draw,300)}
+    function start(){G.pool=lagPool();G.no=0;G.teams.forEach(t=>t.p=0);hent(0);hent(1);hent(2);neste()}
+    function stopp(){const a=G.cur!=null&&G.au[G.cur];if(a){a.pause();a.onended=null}cancelAnimationFrame(raf);box.classList.remove("spiller")}
+    async function neste(){stopp();if(G.no>=G.tot||G.no>=G.pool.length){slutt();return}
+      G.no++;G.stage=0;G.locked=[];G.last=null;G.rev=null;tint();
+      let i=G.pool[G.no-1],t=null;for(let k=0;k<4;k++){try{t=await cachedLookup(i)}catch(e){t=null}if(t)break;G.pool.splice(G.no-1,1);i=G.pool[G.no-1];if(i==null)break}
+      if(!t){slutt();return}hent(G.no);hent(G.no+1);
+      if(!G.au[i]){const a=new Audio();a.src=t.previewUrl;G.au[i]=a}G.cur=i;G.t=t;G.ph="play";spillUI();send();spill()}
+    function spillUI(){$n("nyBarW").hidden=false;$n("nyFill").style.width="0";
+      R.innerHTML=`<div class="nmsg" id="nyMsg">Sang ${G.no} av ${G.tot} · gjett på mobilen</div>
+        <ol class="nscore" id="nyScore"></ol>
+        <div class="nrow"><button id="nyAgain">Spill igjen</button><button id="nyLonger">Lengre klipp</button></div>
+        <p class="hint" style="margin:4px 0 -4px;font-size:13px">Svarte noen høyt? Trykk på laget som tok den:</p>
+        <div class="nrow" id="nyAward">${G.teams.map((t,k)=>`<button data-k="${k}"><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:${farge(k)};margin-right:6px"></span>${esc(t.n)}</button>`).join("")}</div>
+        <button id="nyNone" class="nwide">Ingen fikk den – vis svaret</button>`;
+      $n("nyAward").onclick=e=>{const b=e.target.closest("button");if(b&&G.ph==="play")fasit(+b.dataset.k,"")};
+      $n("nyAgain").onclick=spill;$n("nyLonger").onclick=lengre;$n("nyNone").onclick=()=>fasit(-1);score();lenTxt()}
+    function lenTxt(){const L=CLIPS[G.stage];$n("nyLen").textContent=`Klipp ${L} ${L===1?"sekund":"sekunder"} · ${POENG[G.stage]} poeng`;const b=$n("nyLonger");if(b){b.disabled=G.stage>=5;b.textContent=G.stage<5?`Lengre klipp (+${CLIPS[G.stage+1]-CLIPS[G.stage]}s)`:"Lengste klipp"}}
+    function score(win){const el=$n("nyScore");if(!el)return;const order=G.teams.map((t,k)=>k).sort((a,b)=>G.teams[b].p-G.teams[a].p);
+      el.innerHTML=order.map(k=>`<li class="${G.locked.includes(k)&&G.ph==="play"?"lock":""}${win===k?" win":""}"><span class="dot" style="background:${farge(k)}"></span><span>${esc(G.teams[k].n)}${G.locked.includes(k)&&G.ph==="play"?" <small>ute til neste klipp</small>":""}</span><b>${G.teams[k].p}</b></li>`).join("")}
+    function spill(){const a=G.au[G.cur];if(!a||G.ph!=="play")return;stopp();const L=CLIPS[G.stage];a.currentTime=0;a.play().catch(()=>{});box.classList.add("spiller");
+      const f=()=>{const t=a.currentTime;$n("nyFill").style.width=Math.min(100,t/MAX*100)+"%";if(t>=L){a.pause();box.classList.remove("spiller");return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+    function lengre(){if(G.ph!=="play"||G.stage>=5)return;G.stage++;G.locked=[];lenTxt();score();send();spill()}
+    function gjett(m){if(G.ph!=="play")return;const team=G.mem[m.id]?G.mem[m.id].team:-1;if(team<0||G.locked.includes(team))return;
+      const g=+m.i,i=G.cur,ans=SONGS[i];if(!(g>=0&&g<SONGS.length))return;
+      const ok=g===i||(norm(SONGS[g][0])===norm(ans[0])&&norm(SONGS[g][1])===norm(ans[1]));const who=G.mem[m.id].name;
+      if(ok){fasit(team,who);return}
+      G.locked.push(team);G.last={team,name:who,ok:false,label:label(SONGS[g])};
+      const msg=$n("nyMsg");msg.className="nmsg no";msg.innerHTML=`<b>Feil</b> ${esc(G.teams[team].n)} (${esc(who)}) gjettet ${esc(label(SONGS[g]))}`;
+      score();send();
+      if(G.locked.length>=G.teams.length)setTimeout(()=>{if(G.ph!=="play")return;if(G.stage<5)lengre();else fasit(-1)},1600)}
+    function fasit(team,who){stopp();const i=G.cur,s=SONGS[i],pts=team>=0?POENG[G.stage]:0;if(team>=0)G.teams[team].p+=pts;
+      G.ph="rev";G.rev={title:s[1],artist:s[0],team,name:who||"",pts};$n("nyBarW").hidden=true;
+      const u=artUrl(G.t),last=G.no>=G.tot;
+      R.innerHTML=`<div class="nmsg ${team>=0?"ok":"skip"}">${team>=0?`<b>${CHK}${esc(G.teams[team].n)}</b> tok den på ${CLIPS[G.stage]} s og får ${pts} poeng${who?" · "+esc(who):""}`:"<b>Ingen</b> fikk den denne gangen"}</div>
+        <section class="box lyncard"><div class="nrev"><img src="${u}" alt=""><div><h2>${esc(s[1])}</h2><p>${esc(s[0])}</p></div></div></section>
+        <ol class="nscore" id="nyScore"></ol>
+        <button id="nyNext" class="nwide">${last?"Se resultatet":"Neste sang"} ${ARW}</button>`;
+      score(team);send();$n("nyNext").onclick=neste;
+      const a=G.au[i];if(a){a.currentTime=0;a.play().catch(()=>{});box.classList.add("spiller");a.onended=()=>box.classList.remove("spiller")}}
+    function slutt(){stopp();G.ph="end";$n("nyBarW").hidden=true;const order=G.teams.map((t,k)=>k).sort((a,b)=>G.teams[b].p-G.teams[a].p),top=G.teams[order[0]].p,w=order.filter(k=>G.teams[k].p===top);
+      G.rev={vinnere:w};send();
+      R.innerHTML=`<section class="box lyncard" style="text-align:center"><p class="hint">Godt nytt år!</p><p class="nbig">${w.length>1?"Uavgjort!":esc(G.teams[w[0]].n)+" vant!"}</p></section>
+        <ol class="nscore" id="nyScore"></ol><button id="nyAgainAll" class="nwide">Ny duell med samme lag ${ARW}</button><button id="nyLobby">Tilbake til lagene</button>`;
+      score(w.length===1?w[0]:undefined);try{konfetti(90)}catch(e){}
+      $n("nyAgainAll").onclick=start;$n("nyLobby").onclick=()=>{G.ph="lobby";G.teams.forEach(t=>t.p=0);send();lobby()}}
+    $n("nyPlate").onclick=()=>{if(G.ph==="play")spill()};
+    document.addEventListener("keydown",e=>{if(/INPUT/.test(document.activeElement.tagName))return;
+      if(G.ph==="play"){if(e.code==="Space"){e.preventDefault();spill()}else if(e.key==="ArrowRight"){e.preventDefault();lengre()}}
+      else if(G.ph==="rev"&&e.key==="Enter"){e.preventDefault();neste()}});
+    lobby()}
+
+  // =================== MOBIL (lagspiller) ===================
+  function mobil(){
+    const ss={get:(k,d)=>{try{const v=sessionStorage.getItem("ny_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{sessionStorage.setItem("ny_"+k,JSON.stringify(v))}catch(e){}}};
+    const id=ss.get("id","")||(()=>{const x=Math.random().toString(36).slice(2,10);ss.set("id",x);return x})();
+    let S=null,team=ss.get("team_"+ROM,-1),name=store.get("nyName",""),joined=false,sent=null,lastV=0,hi=-1,pick=null;
+    MAIN.innerHTML=`<div class="ncol" id="nyM"><div class="box titlebox"><h1>Nyttårsduell</h1><p>ROM ${ROM}</p></div><div class="nmsg" id="nyStat">Kobler til …</div></div>`;
+    const M=$n("nyM");let body=document.createElement("div");body.className="ncol";M.appendChild(body);
+    const link=kanal(ROM,msg=>{if(!msg||msg.t!=="s")return;if(msg.v<lastV&&msg.ph===(S&&S.ph))return;lastV=msg.v;const prev=S;S=msg;
+      if(team>=S.teams.length)team=-1;joined=team>=0&&S.teams[team]&&S.teams[team].m.includes(name);
+      if(team>=0&&!joined&&name)link.send({t:"join",id,name,team});
+      vis(prev)},st=>{$n("nyStat").textContent=st==="ok"?"Tilkoblet · venter på verten …":"Fikk ikke kontakt. Sjekk nettet og last siden på nytt.";if(st==="ok")link.send({t:"hei"})});
+    const ping=setInterval(()=>{if(!S)link.send({t:"hei"})},2000);
+    const farge=k=>FARGER[k%FARGER.length];
+    function tag(){return team>=0&&S?`<span class="nteamtag"><span class="dot" style="background:${farge(team)}"></span>${esc(S.teams[team].n)} · ${esc(name)}</span>`:""}
+    function velgLag(){body.innerHTML=`<section class="box lyncard"><h2>Hvem er du?</h2>
+      <input class="nin" id="nyName" maxlength="16" placeholder="Navnet ditt" value="${esc(name)}" autocomplete="off">
+      <p class="hint" style="margin-top:12px">Velg lag</p>
+      <div class="npick">${S.teams.map((t,k)=>`<button data-k="${k}" class="${k===team?"on":""}"><span class="dot" style="width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor;background:${farge(k)}"></span>${esc(t.n)}</button>`).join("")}</div>
+      <p class="hint" id="nyErr"></p></section>`;
+      body.querySelector(".npick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=$n("nyName").value.trim();if(n.length<1){$n("nyErr").textContent="Skriv navnet ditt først.";$n("nyName").focus();return}
+        name=n;team=+b.dataset.k;store.set("nyName",name);ss.set("team_"+ROM,team);link.send({t:"join",id,name,team});joined=true;vis()}}
+    function scoreList(){const order=S.teams.map((t,k)=>k).sort((a,b)=>S.teams[b].p-S.teams[a].p);
+      return `<ol class="nscore">${order.map(k=>`<li class="${k===team?"win":""}"><span class="dot" style="background:${farge(k)}"></span><span>${esc(S.teams[k].n)}</span><b>${S.teams[k].p}</b></li>`).join("")}</ol>`}
+    function vis(prev){if(!S)return;$n("nyStat").hidden=true;
+      if(team<0||!S.teams[team]){velgLag();return}
+      if(S.ph==="lobby"){body.innerHTML=`${tag()}<section class="box lyncard"><h2>Du er med!</h2><p>Venter på at verten starter duellen.</p>
+        <p class="hint">${esc(S.teams[team].n)}: ${esc(S.teams[team].m.join(", ")||name)}</p><button id="nyBytt">Bytt lag eller navn</button></section>`;$n("nyBytt").onclick=()=>{team=-1;velgLag()};return}
+      if(S.ph==="play"){const locked=S.locked.includes(team),nyStage=!prev||prev.ph!=="play"||prev.no!==S.no||prev.stage!==S.stage;
+        if(!$n("nyq")||nyStage||prev.locked.includes(team)!==locked){
+          body.innerHTML=`${tag()}<div class="nmsg ${locked?"no":""}" id="nyPm">${locked?`<b>Feil</b> ${S.last&&S.last.team===team?esc(S.last.name)+" gjettet "+esc(S.last.label)+". ":""}Vent på neste klipp.`:`Sang ${S.no} av ${S.tot} · ${S.pts} poeng`}</div>
+            <div class="nguess ${locked?"ndim":""}"><input id="nyq" autocomplete="off" placeholder="Søk på tittel eller artist" ${locked?"disabled":""}><div id="nylist" role="listbox" hidden></div></div>
+            <button id="nyGo" class="nwide ${locked?"ndim":""}">Gjett ${ARW}</button>${scoreList()}`;
+          pick=null;hi=-1;const q=$n("nyq");q.oninput=liste;q.onkeydown=tast;$n("nylist").onmousedown=e=>{const d=e.target.closest("div[data-i]");if(d){e.preventDefault();velg(+d.dataset.i)}};$n("nyGo").onclick=gjett;if(!locked&&nyStage)q.focus()}
+        else{const ol=body.querySelector(".nscore");if(ol)ol.outerHTML=scoreList()}
+        return}
+      if(S.ph==="rev"){const r=S.rev||{},mine=r.team===team;
+        body.innerHTML=`${tag()}<div class="nmsg ${r.team>=0?(mine?"ok":"no"):"skip"}">${r.team>=0?(mine?`<b>${CHK}Dere tok den!</b> +${r.pts} poeng`:`<b>${esc(S.teams[r.team].n)}</b> tok den`):"<b>Ingen</b> fikk den"}</div>
+          <section class="box lyncard" style="text-align:center"><p class="nbig" style="font-size:28px">${esc(r.title||"")}</p><p>${esc(r.artist||"")}</p></section>${scoreList()}`;
+        if(mine&&(!prev||prev.ph!=="rev"))try{konfetti(40)}catch(e){};return}
+      if(S.ph==="end"){const w=(S.rev&&S.rev.vinnere)||[],vi=w.includes(team);
+        body.innerHTML=`${tag()}<section class="box lyncard" style="text-align:center"><p class="hint">Godt nytt år!</p><p class="nbig">${w.length>1?"Uavgjort!":vi?"Dere vant!":esc(S.teams[w[0]]?S.teams[w[0]].n:"")+" vant"}</p></section>${scoreList()}`;
+        if(vi&&(!prev||prev.ph!=="end"))try{konfetti(80)}catch(e){}}}
+    function liste(){const m=matches($n("nyq").value);hi=-1;pick=null;const L=$n("nylist");
+      L.innerHTML=m.map(o=>`<div data-i="${o.i}" role="option">${esc(labelF(o.s))}</div>`).join("");L.hidden=!m.length}
+    function tast(e){const it=[...$n("nylist").children];
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!it.length)return;e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((d,k)=>d.classList.toggle("hi",k===hi))}
+      else if(e.key==="Enter"){e.preventDefault();if(hi>=0&&it[hi])velg(+it[hi].dataset.i);else gjett()}}
+    function velg(i){pick=i;$n("nyq").value=label(SONGS[i]);$n("nylist").hidden=true;gjett()}
+    function gjett(){if(!S||S.ph!=="play"||S.locked.includes(team))return;let i=pick;
+      if(i==null){const m=matches($n("nyq").value);if(m.length===1)i=m[0].i;else{const pm=$n("nyPm");pm.className="nmsg";pm.textContent="Velg en sang fra listen.";return}}
+      link.send({t:"gjett",id,i});const pm=$n("nyPm");pm.className="nmsg";pm.textContent="Gjett sendt …";$n("nyq").blur()}}
+}
 async function sjekkListe(){
   const box=document.createElement("div");
   box.style.cssText="position:fixed;inset:0;z-index:99;background:#fff;overflow:auto;padding:24px;font:15px/1.5 system-ui,sans-serif;color:#111";
@@ -2124,7 +2351,7 @@ async function sjekkListe(){
   const d=$("sjD");d.style.display="inline-block";d.onclick=()=>{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"}));const l=document.createElement("a");l.href=u;l.download="resonans-sjekk-3.json";l.click()};
   const c=$("sjC");c.style.display="inline-block";c.onclick=()=>navigator.clipboard.writeText(txt).then(()=>c.textContent="Kopiert!")}
 {const fs=freeStats();if(fs.streak){fs.streak=0;store.set("statsFree",fs)}}
-if(/[?&]sjekk/.test(location.search))sjekkListe();else if(/[?&]vors/.test(location.search))vorsModus();else{setModeUI("lyn");startLyn();if(/[?&]lytt/.test(location.search))lyttListe()}
+if(/[?&]sjekk/.test(location.search))sjekkListe();else if(/[?&]vors/.test(location.search))vorsModus();else if(/[?&]nytt(å|a|%C3%A5)r/i.test(location.search))nyttarModus();else{setModeUI("lyn");startLyn();if(/[?&]lytt/.test(location.search))lyttListe()}
 }
 </script>
 </body>
