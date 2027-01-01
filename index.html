@@ -383,9 +383,12 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
 .ico{display:inline-block;width:.8em;height:.8em;vertical-align:middle;margin:-2px 8px 0 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #sub,#lSub{display:flex;align-items:center;justify-content:center}#sub .arw,#lSub .arw{width:30px;height:14px;margin:0}
 /* Statistikk-faner */
+@media(max-width:520px){.mode{gap:4px}.mode button{padding-left:4px;padding-right:4px;font-size:15px;white-space:nowrap}}
+@media(min-width:860px){body.lyn:not(.video) main>.right,body:not(.video) #ny .ncol.right{margin-top:var(--tabsOff,0px);align-self:start}}
 .stabs{display:flex;gap:6px;margin-bottom:6px}
 .stabs button{flex:1;background:transparent;border-color:transparent}
 .stabs button.on{background:var(--box);border-color:var(--ink)}
+#helpTabs{margin:4px 0 10px}#helpTabs,#statd .stabs{gap:4px}#statd .stabs button,#helpTabs button{white-space:nowrap;padding-left:4px;padding-right:4px;font-size:15px;flex:1 1 auto}#help .hpane p{margin:0 0 12px}#help .hpanes{display:grid}#help .hpane{grid-area:1/1}#help .hpane[hidden]{display:block!important;visibility:hidden}
 </style>
 </head>
 <body>
@@ -404,6 +407,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
   <div class="mode">
     <button id="mLyn" class="on">Dagens lynrunde</button>
     <button id="mFree">Fritt spill</button>
+    <button id="mDuell">Duell</button>
   </div>
   <div class="box streak" id="streak" aria-live="polite"><span class="sp"><i class="tierp" id="stA"><img alt=""></i><u id="stAl"></u></span><div class="stInfo"><div class="stTop"><b id="stN">0 på rad</b><span id="stGoal"></span></div><div class="stBar"><i id="stFill"></i></div><small id="stRec"></small></div><span class="sp"><i class="tierp" id="stB"><img alt=""></i><u id="stBl"></u></span></div>
   <div class="stage" id="stage">
@@ -439,7 +443,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
       <p id="countdown" style="font-size:13px"></p>
     </div>
     <div class="endacts">
-      <button id="share">Kopier resultat</button>
+      <button id="share" hidden style="display:none">Kopier resultat</button>
       <button id="next" style="display:none">Ny sang <svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg></button>
     </div>
     <div class="box follow">Mer norsk musikk? Følg <a href="https://www.tiktok.com/@fin.resonans" target="_blank" rel="noopener">@fin.resonans</a> på TikTok</div>
@@ -488,7 +492,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
         <div id="lCount" class="nextr"><span>Neste lynrunde om</span><b id="lCountT">–</b></div>
       </div>
       <div class="endacts">
-        <button id="lShare">Kopier resultat</button>
+        <button id="lShare" hidden style="display:none">Kopier resultat</button>
         <button id="lToFree">Fritt spill <svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg></button>
       </div>
       <div class="box follow">Mer norsk musikk? Følg <a href="https://www.tiktok.com/@fin.resonans" target="_blank" rel="noopener">@fin.resonans</a> på TikTok</div>
@@ -498,10 +502,12 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
 </main>
 
 <dialog id="help">
-  <h2 style="margin-top:0">Slik spiller du resonans</h2>
-  <p><b>Dagens lynrunde:</b> 10 sanger, de samme for alle. Jo raskere du gjetter riktig, jo flere poeng (10–100 per sang). Ett forsøk per sang, og én runde per dag.</p>
-  <p><b>Fritt spill:</b> hør et kort klipp og gjett sangen på seks forsøk. Hvert feil forsøk eller hopp låser opp mer av klippet: 1 → 2 → 4 → 7 → 11 → 16 sekunder. Spill så mye du vil og bygg en rekke.</p>
-  <div style="text-align:center"><button onclick="this.closest('dialog').close()">Spill <svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg></button></div>
+  <h2 style="margin-top:0">Slik spiller du</h2>
+  <div class="stabs" id="helpTabs"><button data-h="lyn" class="on">Dagens lynrunde</button><button data-h="free">Fritt spill</button><button data-h="duell">Duell</button></div>
+  <div class="hpanes"><div class="hpane" data-h="lyn"><p>10 sanger, de samme for alle. Jo raskere du gjetter riktig, jo flere poeng (10–100 per sang).</p><p>Du får ett forsøk per sang, og én runde per dag. Sammenlign deg med andre på topplisten.</p></div>
+  <div class="hpane" data-h="free" hidden><p>Hør et kort klipp og gjett sangen på seks forsøk. Hvert feil forsøk eller hopp låser opp mer av klippet: 1 → 2 → 4 → 7 → 11 → 16 sekunder.</p><p>Spill så mye du vil og bygg en rekke. Platen skifter farge fra bronse til sølv, gull, platina og diamant jo lengre rekke du får.</p></div>
+  <div class="hpane" data-h="duell" hidden><p>Inviter venner med en lenke eller QR-kode. Dere hører samme sang samtidig, hver på sin skjerm.</p><p>Den første som gjetter riktig, får 1 poeng. Du får ett forsøk per sang. Først til 3, 5 eller 10 poeng vinner. Dere må være minst to.</p></div></div>
+  <div style="text-align:center"><button autofocus onclick="this.closest('dialog').close()">Spill <svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg></button></div>
 </dialog>
 <dialog id="fbd">
   <form id="fbf" name="tilbakemelding">
@@ -528,6 +534,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
   <div class="stabs" role="tablist">
     <button role="tab" id="stDaily" class="on">Dagens lynrunde</button>
     <button role="tab" id="stFree">Fritt spill</button>
+    <button role="tab" id="stDuell">Duell</button>
   </div>
   <div class="stats" id="sGrid"></div>
   <div class="dist" id="sDist"></div>
@@ -1587,8 +1594,16 @@ $("share").onclick=async()=>{const fs=freeStats(),streakTxt=mode==="free"&&fs.st
   try{await navigator.clipboard.writeText(txt);$("share").textContent="Kopiert!"}catch{$("share").textContent="Kunne ikke kopiere"}
   setTimeout(()=>$("share").textContent="Kopier resultat",1600)};
 $("next").onclick=()=>{stop();startFree()};
-function setModeUI(m){const ids={free:"mFree",lyn:"mLyn"};for(const k in ids)$(ids[k]).classList.toggle("on",k===m);document.body.classList.toggle("lyn",m==="lyn")}
+function setModeUI(m){const ids={free:"mFree",lyn:"mLyn"};for(const k in ids)$(ids[k]).classList.toggle("on",k===m);document.body.classList.toggle("lyn",m==="lyn");tabsAlign()}
+// Høyre kolonne på PC starter på linje med fanene (under tittelboksen)
+function tabsAlign(){requestAnimationFrame(()=>{const t=[...document.querySelectorAll(".titlebox")].find(e=>e.offsetParent),m=t&&t.parentNode.querySelector(".mode");
+  if(!t||!m)return;const d=Math.round(m.getBoundingClientRect().top-t.getBoundingClientRect().top);if(d>0)document.documentElement.style.setProperty("--tabsOff",d+"px")})}
+addEventListener("resize",tabsAlign);
 $("mFree").onclick=()=>{if(mode==="free")return;stop();lynStop();setModeUI("free");startFree()};
+// Duell er skjult på forsiden til den er testet i produksjon. Sett til true for å vise knappen.
+const DUELL_SYNLIG=false;
+if(!DUELL_SYNLIG&&!/[?&]duell/i.test(location.search)){$("mDuell").style.display="none";document.querySelectorAll('#helpTabs [data-h="duell"],#stDuell').forEach(b=>b.style.display="none")}
+$("mDuell").onclick=()=>{freeAbandonCheck();location.href=location.pathname+"?duell"};
 $("mLyn").onclick=()=>{if(mode==="lyn")return;freeAbandonCheck();stop();setModeUI("lyn");startLyn()};
 
 // ---------- Dagens lynrunde ----------
@@ -1832,7 +1847,10 @@ $("frJoin").onsubmit=async e=>{e.preventDefault();const n=$("frNick").value.trim
   $("frSend").disabled=true;$("frMsg").textContent="Lagrer …";
   try{const j=await rpc("set_nick",{p_device:devId(),p_nick:n});store.set("nick",j.nick);$("frSend").disabled=false;await frOpen()}
   catch(err){$("frMsg").textContent=err.message;$("frSend").disabled=false}};
-$("helpb").onclick=()=>$("help").showModal();
+function visHjelp(){const m=/[?&]duell/i.test(location.search)?"duell":(typeof mode!=="undefined"&&mode==="free")?"free":"lyn";hjelpFane(m);$("help").showModal()}
+function hjelpFane(m){document.querySelectorAll("#helpTabs button").forEach(b=>b.classList.toggle("on",b.dataset.h===m));document.querySelectorAll("#help .hpane").forEach(p=>p.hidden=p.dataset.h!==m)}
+$("helpTabs").onclick=e=>{const b=e.target.closest("button[data-h]");if(b)hjelpFane(b.dataset.h)};
+$("helpb").onclick=visHjelp;
 // ---------- Tilbakemelding (lagres i Supabase via send_feedback) ----------
 function fbContext(){const m={daily:"Dagens sang",free:"Fritt spill",lyn:"Dagens lynrunde"}[mode]||mode;
   let sang="";if(mode==="lyn"&&D.st){const j=D.j>=0?D.j:D.st.res.length-1;sang=j>=0&&D.list[j]!=null?(D.j>=0?"":"siste: ")+label(SONGS[D.list[j]]):""}
@@ -1852,9 +1870,12 @@ $("fbf").onsubmit=async e=>{e.preventDefault();const f=e.target;
     if(ok!==true)throw new Error("avvist");
     $("fbstatus").textContent="Takk! Tilbakemeldingen er sendt.";f.reset();setTimeout(()=>{if($("fbd").open)$("fbd").close()},1600)}
   catch(err){$("fbstatus").textContent="Kunne ikke sende akkurat nå. Prøv igjen senere.";$("fbsend").disabled=false}};
-function showStats(tab){const free=tab==="free";
-  $("stDaily").classList.toggle("on",!free);$("stFree").classList.toggle("on",free);
-  $("stDaily").setAttribute("aria-selected",!free);$("stFree").setAttribute("aria-selected",free);
+function showStats(tab){const free=tab==="free",duell=tab==="duell";
+  $("stDaily").classList.toggle("on",!free&&!duell);$("stFree").classList.toggle("on",free);$("stDuell").classList.toggle("on",duell);
+  $("stDaily").setAttribute("aria-selected",!free&&!duell);$("stFree").setAttribute("aria-selected",free);$("stDuell").setAttribute("aria-selected",duell);
+  if(duell){const d=store.get("statsDuell",{spilt:0,vunnet:0,riktige:0,raskest:null});
+    $("sGrid").innerHTML=[[d.spilt,"Spilt"],[d.vunnet,"Vunnet"],[d.spilt?Math.round(d.vunnet/d.spilt*100)+"%":"–","Vinn %"],[d.raskest!=null?(d.raskest/1000).toFixed(1).replace(".",",")+" s":"–","Raskeste svar"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
+    $("sDist").innerHTML=d.spilt?`<p style="text-align:center;margin:10px 0 2px">${d.riktige} ${d.riktige===1?"sang":"sanger"} tatt først i dueller</p>`:'<p style="text-align:center;color:var(--mute);margin:14px 0 4px">Ingen dueller ennå. Inviter en venn under Duell.</p>';return}
   if(!free){const s=store.get("lynStats",{played:0,total:0,best:0,streak:0,maxStreak:0,last:null,hist:[]});
     const streak=s.last===today()||s.last===yday()?s.streak:0;
     $("sGrid").innerHTML=[[s.played,"Spilt"],[s.played?Math.round(s.total/s.played):"–","Snitt"],[s.best||"–","Beste"],[streak,"Dager på rad"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("");
@@ -1887,8 +1908,8 @@ function showStats(tab){const free=tab==="free";
   const pl=platesOf(s),pic=platePic();
   const plates=`<div class="splates">${TIERS.map((t,k)=>`<div class="${pl[k]?"":"none"}"><i class="tierp t${k+1}"><img src="${pic}" alt=""></i><b>${pl[k]}</b><span>${t[1].replace("plate","")}</span></div>`).join("")}</div>`;
   $("sDist").innerHTML=plates+(s.played?s.dist.map((v,i)=>`<div><span style="width:16px">${i<6?i+1:"X"}</span><em class="${v===mx&&v?"top":""}" style="width:${Math.max(8,v/mx*100)}%">${v}</em></div>`).join(""):'<p style="text-align:center;margin:8px 0">Ingen runder ennå i fritt spill.</p>')}
-$("stDaily").onclick=()=>showStats("daily");$("stFree").onclick=()=>showStats("free");
-$("statb").onclick=()=>{showStats(mode==="free"?"free":"daily");$("statd").showModal()};
+$("stDaily").onclick=()=>showStats("daily");$("stFree").onclick=()=>showStats("free");$("stDuell").onclick=()=>showStats("duell");
+$("statb").onclick=()=>{showStats(/[?&]duell/i.test(location.search)?"duell":mode==="free"?"free":"daily");$("statd").showModal()};
 
 // Videovisning: skaler lerretet til ca. 90 % av vinduet og midtstill det.
 // Kompakt visning (videovisning): stort, fast lerret som skaleres til vinduet. Kan slås av og på med knappen,
@@ -1901,12 +1922,12 @@ function setVideo(on){document.body.classList.toggle("video",on);$("brandName").
     vfit();addEventListener("resize",vfit)}
   else{const w=$("vleft");if(w){const st=$("stage"),bw=$("barwrap"),ms=$("msg");w.replaceWith(st);$("lbLeft").after(bw,ms)}
     removeEventListener("resize",vfit);document.body.style.transform=""}
-  store.set("video",on);try{history.replaceState(null,"",location.pathname+(on?"?video":""))}catch(e){}
+  store.set("video",on);try{const q=location.search.replace(/^\?/,"").split("&").filter(x=>x&&x!=="video");if(on&&!q.length)q.push("video");history.replaceState(null,"",location.pathname+(q.length?"?"+q.join("&"):"")+location.hash)}catch(e){}
   if(typeof lbPlace==="function"&&mode==="lyn"&&D.st&&D.st.done)lbPlace()}
 const VIDEO=/[?&]video/.test(location.search)||store.get("video",false);
 if(VIDEO)setVideo(true);
 $("vidb").onclick=()=>setVideo(!document.body.classList.contains("video"));
-if(!VIDEO&&!/[?&](sjekk|lytt|vors|nytt(å|a|%C3%A5)r)/i.test(location.search)&&!store.get("seenHelp",false)){$("help").showModal();store.set("seenHelp",true)}
+if(!VIDEO&&!/[?&](sjekk|lytt|vors|duell|nytt(å|a|%C3%A5)r)/i.test(location.search)&&!store.get("seenHelp",false)){visHjelp();store.set("seenHelp",true)}
 // Bytter du fane eller app, stopper lyden, og lynrunde-klokken står stille til du er tilbake.
 audio.addEventListener("timeupdate",()=>{if(playing&&audio.currentTime>=clipLen())stop()});
 // I lynrunden går klokka videre, men lyden stopper mens fanen er skjult og fortsetter når du er tilbake.
@@ -2342,6 +2363,258 @@ function nyttarModus(){
       if(i==null){const m=matches($n("nyq").value);if(m.length===1)i=m[0].i;else{const pm=$n("nyPm");pm.className="nmsg";pm.textContent="Velg en sang fra listen.";return}}
       link.send({t:"gjett",id,i});const pm=$n("nyPm");pm.className="nmsg";pm.textContent="Gjett sendt …";$n("nyq").blur()}}
 }
+function duellModus(){
+  // Duell: 1 mot 1 på hver sin mobil. Den som lager duellen er vert (velger sanger og teller poeng).
+  // Reaksjonstiden måles lokalt fra sangen faktisk starter, så nettforsinkelse påvirker ikke resultatet.
+  const qs=new URLSearchParams(location.search),ROM=(qs.get("rom")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,4);
+  const LOKAL=qs.has("lokal"),MAKS=20,ARW='<svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg>';
+  const CHK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  const plate=(document.querySelector("#play img")||{}).src||"",logo=document.querySelector(".brand");
+  const erVert=!ROM,A="ABCDEFGHJKLMNPRSTUVWXYZ";
+  const code=ROM||Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join("");
+  const join=location.origin+location.pathname+"?duell&rom="+code;
+  const box=document.createElement("div");box.id="ny";
+  box.innerHTML=`<style>
+#ny{display:contents}
+#ny [hidden]{display:none!important}
+#ny .ncol{display:flex;flex-direction:column;gap:8px}
+#ny .nstage{display:grid;place-items:center;padding:2px 0}
+#ny .nplay{cursor:default}
+#ny .nplay:hover{background:transparent}#ny .nplay img{position:absolute;inset:0;width:100%;height:100%}
+#ny.spiller .nplay img{animation:spin 3.2s linear infinite}
+#ny .nplay b{position:relative;font-weight:400;font-size:64px;color:#fff;text-shadow:0 2px 8px #0008;animation:pop .3s ease-out}
+#ny .nplay span{position:relative;width:20px;height:20px;border-radius:50%;background:#111;opacity:.88}
+#ny .nbar{position:relative;height:12px;border:1.5px solid var(--ink);background:var(--box)}#ny .nbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+#ny .nbar em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+#ny .nmsg{min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 12px;text-align:center;font-size:16px;line-height:1.25;background:var(--box);border:1.5px solid var(--ink)}
+#ny .nmsg b{font-size:20px;font-weight:400}
+#ny .nmsg.ok,#ny .nmsg.no,#ny .nmsg.skip{color:#fff;animation:pop .25s ease-out}#ny .nmsg.ok{background:var(--ok)}#ny .nmsg.no{background:var(--bad)}#ny .nmsg.skip{background:#3a3a3a}
+#ny .lyncard p{margin:6px 0}#ny .lyncard .hint{font-size:14px;color:var(--mute)}
+#ny .nwide{width:100%;min-height:52px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+#ny .nrow{display:flex;gap:8px}#ny .nrow>*{flex:1}
+#ny input.nin{width:100%;height:48px;border:1.5px solid var(--ink);border-radius:0;background:var(--box);color:var(--ink);font:17px "PlainAmp","Playfair Display",Georgia,serif;padding:0 12px;box-sizing:border-box}
+#ny .ncode{font-size:44px;letter-spacing:.18em;text-align:center;line-height:1;margin:6px 0 2px}
+#ny .nqr{display:grid;place-items:center;margin:6px 0}#ny .nqr svg{width:110px;height:auto;background:#fff;cursor:zoom-in}
+#nyQrBig{position:fixed;inset:0;z-index:200;background:#000a;display:grid;place-items:center;cursor:zoom-out}#nyQrBig div{background:#fff;padding:18px;border:1.5px solid var(--ink);text-align:center}#nyQrBig svg{width:min(80vw,70vh);height:auto;display:block}#nyQrBig p{margin:10px 0 0;font-size:15px}
+#ny .nurl{text-align:center;font-size:13px;word-break:break-all;color:var(--mute)}
+#ny .dsc{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}#ny .dsc li{flex:1 1 40%;display:flex;align-items:center;gap:8px;background:var(--box);border:1.5px solid var(--ink);padding:6px 12px;font-size:16px;min-width:0}
+#ny .dsc li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ny .dsc li b{margin-left:auto;font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}#ny .dsc li.me{background:#fbf3df}#ny .dsc li.lead b::after{content:" ★";font-size:14px}
+#ny .dscore{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--box);border:1.5px solid var(--ink);padding:8px 14px}
+#ny .dscore span{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ny .dscore span:last-child{text-align:right}
+#ny .dscore b{font-weight:400;font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#ny .dtimes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#ny .dtimes li{display:flex;align-items:center;gap:10px;background:var(--box);border:1.5px solid var(--ink);padding:8px 12px;font-size:17px}
+#ny .dtimes li b{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums}#ny .dtimes li.win{background:#fbf3df}
+#ny .nrev{display:flex;gap:14px;align-items:center}#ny .nrev img{width:96px;height:96px;object-fit:cover;border:1.5px solid var(--ink);flex:none;background:#eee}
+#ny .nrev h2{margin:0;font-weight:400;font-size:24px;line-height:1.1}#ny .nrev p{margin:4px 0 0}
+#ny .nguess{position:relative}#nyq{width:100%;height:52px;border:1.5px solid var(--ink);border-radius:0;background:var(--box);color:var(--ink);font:17px "PlainAmp","Playfair Display",Georgia,serif;padding:0 14px;box-sizing:border-box}
+#nylist{position:absolute;top:56px;left:0;right:0;background:var(--box);border:1.5px solid var(--ink);max-height:240px;overflow:auto;z-index:5}
+#nylist div{padding:12px 14px;cursor:pointer;font-size:16px;border-bottom:1px solid #ddd}#nylist div:hover,#nylist div.hi{background:#f3f0ea}
+#ny .nbig{font-size:clamp(30px,8vw,42px);line-height:1.1;text-align:center;margin:4px 0;font-weight:400}
+#ny .ndim{opacity:.55;pointer-events:none}
+@media(min-width:860px){#ny .nplay b{font-size:90px}#ny .nrev img{width:150px;height:150px}#ny .nrev h2{font-size:30px}}
+body.video #ny main{display:flex!important;flex-direction:column;gap:8px;grid-template-columns:none}
+body.video #ny .ncol.left,body.video #ny .ncol.right{display:flex;grid-column:auto;grid-row:auto;align-self:stretch}
+body.video #ny .nplay b{font-size:54px}
+body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-size:22px}body.video #ny .nqr svg{width:90px}
+#ny .dinv{display:flex;align-items:center;gap:16px;margin:8px 0 4px}#ny .dinv .nqr{margin:0;flex:none}#ny .dbtn{flex:1;display:flex;flex-direction:column;gap:8px}#ny .dbtn button{min-height:44px}
+#ny .dset{display:flex;flex-direction:column;gap:10px;padding:14px}
+#ny .drow{display:flex;align-items:center;gap:12px}#ny .drow>span{flex:none;width:72px;font-size:15px;color:var(--mute)}
+#ny .drow .nin{height:42px}#ny .drow .mode{flex:1;justify-content:flex-start;margin:0}#ny .drow .mode button{min-height:38px}
+#ny .dset .nwide{min-height:46px}#ny .dset .nmsg{min-height:42px}
+#ny .dopp{font-size:14px;color:var(--mute);text-align:center;min-height:18px;margin:-4px 0}
+</style>
+<main id="nyMain"></main>`;
+  const gml=document.querySelector("body>main");if(gml)gml.style.setProperty("display","none","important");
+  (gml?gml.parentNode.insertBefore(box,gml.nextSibling):document.body.appendChild(box));
+  document.body.classList.remove("lyn");document.title="resonans – Duell";
+  const $n=id=>box.querySelector("#"+id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const tint=()=>{try{window.tint?window.tint(Math.floor(Math.random()*PALETTE.length)):document.body.style.background=PALETTE[Math.floor(Math.random()*PALETTE.length)]}catch(e){}};tint();
+  const MAIN=$n("nyMain");
+  const ss=LOKAL?{get:(k,d)=>{try{const v=sessionStorage.getItem("du_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{sessionStorage.setItem("du_"+k,JSON.stringify(v))}catch(e){}}}:{get:(k,d)=>store.get("du_"+k,d),set:(k,v)=>store.set("du_"+k,v)};
+  const id=ss.get("id","")||(()=>{const x=Math.random().toString(36).slice(2,10);ss.set("id",x);return x})();
+  let navn=ss.get("navn","")||store.get("nick","")||"";
+  const PLATE=`<div class="stage"><div class="nplay" id="play"><img src="${plate}" alt=""><span></span></div></div>`;
+  const topp=sub=>`<div class="box titlebox"><h1>Gjett den norske sangen</h1><p>DUELL · ${sub}</p></div><div class="mode dtabs"><button data-g="lyn">Dagens lynrunde</button><button data-g="fritt">Fritt spill</button><button class="on">Duell</button></div>`;
+  box.addEventListener("click",e=>{const b=e.target.closest(".dtabs button[data-g]");if(!b)return;if(S&&(S.ph==="play"||S.ph==="last"||S.ph==="res")&&!confirm("Vil du forlate duellen?"))return;location.href=location.pathname+(b.dataset.g==="fritt"?"#fritt":"")});
+  const sek=ms=>(ms/1000).toFixed(1).replace(".",",")+" s";
+
+  // ---- transport ----
+  function kanal(onMsg,onStatus){const name="resonans-duell-"+code;
+    if(LOKAL){const bc=new BroadcastChannel(name);bc.onmessage=e=>onMsg(e.data);setTimeout(()=>onStatus("ok"),50);return{send:m=>bc.postMessage(m)}}
+    let ch=null,ready=false;const kø=[];
+    const go=()=>{try{const cl=window.supabase.createClient(SB_URL,SB_KEY);
+      ch=cl.channel(name,{config:{broadcast:{self:false,ack:false}}});
+      ch.on("broadcast",{event:"m"},({payload})=>onMsg(payload)).subscribe(st=>{
+        if(st==="SUBSCRIBED"){ready=true;onStatus("ok");kø.splice(0).forEach(m=>ch.send({type:"broadcast",event:"m",payload:m}))}
+        else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED"){ready=false;onStatus("feil")}})}catch(e){onStatus("feil")}};
+    if(window.supabase&&window.supabase.createClient)go();else{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js";s.onload=go;s.onerror=()=>onStatus("feil");document.head.appendChild(s)}
+    return{send:m=>{if(ready)ch.send({type:"broadcast",event:"m",payload:m});else{kø.push(m);if(kø.length>30)kø.shift()}}}}
+
+  // ---- vert: styrer duellen ----
+  const H=erVert?{ph:"lobby",v:0,grace:0,p:[{id,name:navn||"Spiller 1",pt:0}],tot:5,n:0,pool:[],i:null,svar:{},res:null,tell:0,omkamp:false}:null;
+  let hTimer=0,hNeste=0;
+  function hState(){return{t:"s",v:++H.v,ph:H.ph,p:H.p,tot:H.tot,n:H.n,i:H.i,tell:H.tell,res:H.res,svar:Object.fromEntries(Object.entries(H.svar).map(([k,x])=>[k,{ok:x.ok,ms:x.ok?x.ms:null}]))}}
+  function hSend(){const s=hState();if(link)link.send(s);påState(s)}
+  function hMsg(m){if(!m)return;
+    if(m.t==="hei")hSend();
+    else if(m.t==="join"){if(m.id!==id){const o=H.p.find(x=>x.id===m.id);if(o)o.name=m.name||o.name;else if(H.p.length<8&&(H.ph==="lobby"||H.ph==="end"))H.p.push({id:m.id,name:m.name||"Spiller 2",pt:0})}hSend()}
+    else if(m.t==="navn"){const o=H.p.find(x=>x.id===m.id);if(o){o.name=m.name;hSend()}}
+    else if(m.t==="klar"){if(H.ph==="last"&&m.n===H.n){H.klar[m.id]=true;if(H.p.every(x=>H.klar[x.id]))hTell()}}
+    else if(m.t==="svar"){if(H.ph==="play"&&m.n===H.n&&!H.svar[m.id]&&H.p.some(x=>x.id===m.id)){H.svar[m.id]={ok:!!m.ok,ms:m.ms,g:m.g,why:m.why||"",feil:!!m.feil};
+      if(H.p.every(x=>H.svar[x.id]))hRes();else{hSend();if(m.ok&&!H.grace)H.grace=setTimeout(hRes,400)}}}
+    else if(m.t==="omkamp"){if(H.ph==="end")hStart()}}
+  function lagPool(){const c=[];for(let i=0;i<SONGS.length;i++){if(!live(i))continue;const k=songKey(i);if(!IDS[k]&&!DZ[k])continue;c.push({i,r:Math.pow(Math.random(),1/WEIGHT[i])})}
+    c.sort((a,b)=>b.r-a.r);const out=[],brukt=new Set();for(const x of c){const a=SONGS[x.i][0];if(brukt.has(a))continue;brukt.add(a);out.push(x.i);if(out.length>=150)break}return out}
+  function hStart(){H.pool=lagPool();H.n=0;H.p.forEach(x=>x.pt=0);H.res=null;hRunde()}
+  async function hRunde(){clearTimeout(hTimer);clearTimeout(hNeste);
+    if(H.p.some(x=>x.pt>=H.tot)){hSlutt();return}
+    if(H.pool.length<3)H.pool=H.pool.concat(lagPool());
+    let t=null,i=null;while(H.pool.length&&!t){i=H.pool.shift();try{t=await cachedLookup(i)}catch(e){t=null}}
+    if(!t){hSlutt();return}
+    H.n++;H.i=i;H.svar={};H.klar={};clearTimeout(H.grace);H.grace=0;H.res=null;H.ph="last";hSend();
+    hTimer=setTimeout(()=>{if(H.ph==="last")hTell()},8000)}
+  function hTell(){clearTimeout(hTimer);H.ph="play";H.tell=Date.now();H.svar={};hSend();
+    hTimer=setTimeout(()=>{if(H.ph!=="play")return;H.p.forEach(x=>{if(!H.svar[x.id])H.svar[x.id]={ok:false,ms:null}});hRes()},(MAKS+12)*1000)}
+  function hRes(){clearTimeout(hTimer);clearTimeout(H.grace);H.grace=0;if(H.ph!=="play")return;const ok=H.p.filter(x=>H.svar[x.id]&&H.svar[x.id].ok&&H.svar[x.id].ms!=null).sort((a,b)=>H.svar[a.id].ms-H.svar[b.id].ms);
+    const feil=H.p.some(x=>H.svar[x.id]&&H.svar[x.id].feil);
+    const w=ok.length?ok[0].id:null;if(w)H.p.find(x=>x.id===w).pt++;
+    H.res={i:H.i,w,a:H.svar,feil};H.ph="res";hSend();
+    hNeste=setTimeout(hRunde,feil?2500:H.p.some(x=>x.pt>=H.tot)?4500:6500)}
+  function hSlutt(){clearTimeout(hTimer);H.ph="end";H.i=null;hSend()}
+
+  // ---- felles spillerside (vert og gjest) ----
+  let tellK=0,S=null,lastV=0,AU=null,lastet=-1,t0=0,raf=0,svart=null,opp=null,hi=-1,pick=null,tellT=0,status="…";
+  const link=kanal(m=>{if(!m)return;if(erVert){if(m.t!=="s")hMsg(m)}else if(m.t==="s"){if(m.v<lastV&&S&&m.ph===S.ph)return;lastV=m.v;påState(m)}},
+    st=>{status=st;if(erVert){if(H.ph==="lobby")vis()}else{if(st==="ok")til({t:"hei"});if(!S)vis()}});
+  function til(m){if(erVert)hMsg(m);else link.send(m)}
+  if(erVert)setInterval(()=>link.send(hState()),2500);else setInterval(()=>{if(!S)til({t:"hei"});else if(ss.get("med_"+code,false)&&navn&&!S.p.some(x=>x.id===id))til({t:"join",id,name:navn})},2000);
+
+  function stille(){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let k=0;k<4;k++)b[o+k]=t.charCodeAt(k)};
+    w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
+    let str="";b.forEach(x=>str+=String.fromCharCode(x));return "data:audio/wav;base64,"+btoa(str)}
+  function låsOpp(){// iOS: lydelementet må startes i et trykk før det kan spilles senere
+    if(AU)return;AU=new Audio();AU.preload="auto";try{AU.src=stille();AU.play().then(()=>AU.pause()).catch(()=>{})}catch(e){}}
+  const navnPå=pid=>{const o=S&&S.p.find(x=>x.id===pid);return o?o.name:""};
+  const meg=()=>S&&S.p.find(x=>x.id===id),motst=()=>S&&S.p.find(x=>x.id!==id);
+
+  function dStat(f){const v=store.get("statsDuell",{spilt:0,vunnet:0,riktige:0,raskest:null});f(v);store.set("statsDuell",v)}
+  function påState(s){const prev=S;S=s;
+    if(prev&&s.ph==="res"&&(prev.ph!=="res"||prev.n!==s.n)&&s.res&&s.res.w===id){const ms=s.res.a&&s.res.a[id]&&s.res.a[id].ms;dStat(v=>{v.riktige++;if(ms!=null&&(v.raskest==null||ms<v.raskest))v.raskest=ms})}
+    if(prev&&s.ph==="end"&&prev.ph!=="end"&&s.p.some(x=>x.id===id)){const L=[...s.p].sort((x,y)=>y.pt-x.pt);dStat(v=>{v.spilt++;if(L[0].id===id&&!(L[1]&&L[1].pt===L[0].pt))v.vunnet++})}
+    if(s.ph==="last"&&lastet!==s.n){lastet=s.n;svart=null;opp=null;stoppLyd();tint();forbered(s)}
+    if(s.ph==="play"&&(!prev||prev.ph!=="play"||prev.n!==s.n)){if(lastet!==s.n){lastet=s.n;svart=null;opp=null;forbered(s,true)}else startTelling()}
+    vis(prev)}
+  async function forbered(s,direkte){let t=null;try{t=await cachedLookup(s.i)}catch(e){}
+    if(!t){til({t:"klar",id,n:s.n});if(S.ph==="play"||direkte)til({t:"svar",id,n:s.n,ok:false,ms:null,feil:true});return}
+    låsOpp();warm(t);AU.pause();AU.src=t.previewUrl;AU.load();let ferdig=false;
+    const klar=()=>{if(ferdig)return;ferdig=true;til({t:"klar",id,n:s.n});if(direkte&&S.ph==="play"&&S.n===s.n)startTelling()};
+    AU.oncanplaythrough=klar;AU.oncanplay=()=>setTimeout(klar,400);setTimeout(klar,5000)}
+  function startTelling(){if(!S||S.ph!=="play")return;const n=S.n;clearInterval(tellT);tellK=3;setPlate(3);const pm=$n("nyPm");if(pm){pm.className="nmsg";pm.textContent="Gjør deg klar …"}
+    tellT=setInterval(()=>{tellK--;if(!S||S.n!==n){clearInterval(tellT);tellK=0;return}if(tellK>0)setPlate(tellK);else{clearInterval(tellT);setPlate(0);spill(n)}},800)}
+  function setPlate(k){const p=box.querySelector("[data-cd]");if(!p)return;p.innerHTML=`<img src="${plate}" alt="">${k>0?`<b>${k}</b>`:"<span></span>"}`}
+  function spill(n){if(!AU)return;t0=0;AU.currentTime=0;
+    AU.onplaying=()=>{if(!t0&&S&&S.n===n&&S.ph==="play"){t0=performance.now();box.classList.add("spiller");const q=$n("nyq");if(q){q.disabled=false;q.parentNode.classList.remove("ndim");$n("nyGo").classList.remove("ndim");q.focus()}const pm=$n("nyPm");if(pm){pm.className="nmsg";pm.textContent=`Sang ${S.n} · gjett så raskt du kan`}tikk(n)}};
+    AU.play().catch(()=>{const pm=$n("nyPm");if(pm){pm.className="nmsg";pm.innerHTML=`<button id="nyTap" class="nwide" style="border:0;background:none">Trykk her for å starte sangen</button>`;$n("nyTap").onclick=()=>AU.play().catch(()=>{})}})}
+  function tikk(n){cancelAnimationFrame(raf);const f=()=>{if(!S||S.n!==n||svart||!t0)return;const ms=performance.now()-t0,fl=$n("nyFill");if(fl)fl.style.width=Math.min(100,ms/(MAKS*1000)*100)+"%";
+      const bestA=Object.entries(S.svar||{}).filter(([k,x])=>k!==id&&x.ok&&x.ms!=null).map(([k,x])=>x.ms).sort((a,b)=>a-b)[0];
+      if(bestA!=null&&ms>bestA){sendSvar(false,null,null,"sent");return}
+      if(ms>=MAKS*1000){sendSvar(false,null,null,"tid");return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+  function stoppLyd(){if(AU){AU.pause();AU.onplaying=null}cancelAnimationFrame(raf);box.classList.remove("spiller");clearInterval(tellT)}
+  function sendSvar(ok,ms,g,why){if(svart||!S)return;svart={ok,ms,g,why};cancelAnimationFrame(raf);til({t:"svar",id,n:S.n,ok,ms:ms==null?null:Math.round(ms),g,why});vis()}
+
+  function poeng(){if(!S)return"";const top=Math.max(...S.p.map(x=>x.pt));const L=[...S.p].sort((a,b)=>b.pt-a.pt);
+    return `<ol class="dsc">${L.map(x=>`<li class="${x.id===id?"me":""}${top>0&&x.pt===top?" lead":""}"><span>${esc(x.name)}${x.id===id?" (deg)":""}</span><b>${x.pt}</b></li>`).join("")}</ol>`}
+  function vis(prev){try{visInner(prev)}finally{tabsAlign()}}
+  function visInner(prev){
+    if(prev&&prev.ph===S.ph&&prev.n===S.n&&(S.ph==="res"||S.ph==="end")&&JSON.stringify(prev.p)===JSON.stringify(S.p))return;
+    if(!S||S.ph==="lobby"||(!erVert&&!S.p.some(x=>x.id===id))){if($n("nyLobby")&&(erVert||!!(S&&S.p.some(x=>x.id===id))===!$n("nyJoin"))){lobbyOppd();return}lobby();return}
+    if(S.ph==="last"||S.ph==="play"){
+      const fersk=(!$n("nyq")&&!$n("nyDone"))||!prev||prev.n!==S.n||(svart&&!$n("nyDone"));
+      if(fersk){const ute=!!svart;
+        MAIN.innerHTML=`<div class="ncol left">${topp(`SANG ${S.n} · FØRST TIL ${S.tot}`)}${poeng()}
+          <div class="stage"><div class="nplay" id="play" data-cd><img src="${plate}" alt=""><span></span></div></div>
+          <div class="nbar"><i id="nyFill"></i></div></div><div class="ncol right">
+          <div class="nmsg ${svart?(svart.ok?"ok":"no"):""}" id="nyPm">${svart?svarTekst():S.ph==="last"?"Laster sangen …":"Gjør deg klar …"}</div>
+          ${ute?`<p class="dopp" id="nyDone">${oppTekst()}</p>`:`<div class="nguess ndim"><input id="nyq" autocomplete="off" placeholder="Søk på tittel eller artist" disabled><div id="nylist" role="listbox" hidden></div></div>
+          <button id="nyGo" class="nwide ndim">Gjett ${ARW}</button><p class="dopp" id="nyOpp">${oppTekst()}</p>`}</div>`;
+        if(!ute){const q=$n("nyq");q.oninput=liste;q.onkeydown=tast;$n("nylist").onmousedown=e=>{const d=e.target.closest("div[data-i]");if(d){e.preventDefault();velg(+d.dataset.i)}};$n("nyGo").onclick=gjett;
+          if(t0&&S.ph==="play"&&lastet===S.n&&AU&&!AU.paused){q.disabled=false;q.parentNode.classList.remove("ndim");$n("nyGo").classList.remove("ndim");box.classList.add("spiller")}}
+        if(S.ph==="play"&&tellK>0&&!t0)setPlate(tellK)}
+      else{const o=$n("nyOpp")||$n("nyDone");if(o)o.textContent=oppTekst();const sc=MAIN.querySelector(".dsc");if(sc)sc.outerHTML=poeng()}
+      return}
+    if(S.ph==="res"){stoppTid();const r=S.res||{},a=r.a||{},mine=r.w===id,t=cache.get(r.i);
+      const rad=pid=>{const x=a[pid]||{};const txt=x.ok&&x.ms!=null?sek(x.ms):x.feil?"fikk ikke lastet":x.g!=null&&x.g>=0?"feil":x.why==="sent"?"for sent":x.why==="tid"?"tiden ute":"–";return `<li class="${r.w===pid?"win":""}"><span>${esc(navnPå(pid))}</span>${x.ok||x.g==null?"":`<small style="color:var(--mute)">${esc(label(SONGS[x.g]||["",""]))}</small>`}<b>${txt}</b></li>`};
+      MAIN.innerHTML=`<div class="ncol left">${topp(`SANG ${S.n} · FØRST TIL ${S.tot}`)}${poeng()}
+        <section class="box lyncard"><div class="nrev"><img id="nyArt" src="" alt=""><div><h2>${esc(SONGS[r.i][1])}</h2><p>${esc(SONGS[r.i][0])}</p></div></div></section></div><div class="ncol right">
+        <div class="nmsg ${r.w?(mine?"ok":"no"):"skip"}">${r.feil&&!r.w?"<b>Hoppet over</b> sangen lastet ikke":r.w?(mine?`<b>${CHK}Du var først!</b> +1 poeng`:`<b>${esc(navnPå(r.w))}</b> var først`):"<b>Ingen</b> fikk den"}</div>
+        <ol class="dtimes">${[...S.p].sort((x,y)=>{const f=k=>{const v=a[k.id]||{};return v.ok&&v.ms!=null?v.ms:1e9};return f(x)-f(y)}).map(x=>rad(x.id)).join("")}</ol>
+        <p class="dopp">${S.p.some(x=>x.pt>=S.tot)?"Resultatet kommer …":"Neste sang kommer straks …"}</p></div>`;
+      if(t)t.then(x=>{const im=$n("nyArt");if(im&&x)im.src=artUrl(x)}).catch(()=>{});
+      if(mine&&(!prev||prev.ph!=="res"))try{konfetti(35)}catch(e){}
+      return}
+    if(S.ph==="end"){stoppLyd();const L=[...S.p].sort((x,y)=>y.pt-x.pt),w=L[0],lik=L[1]&&L[1].pt===w.pt,vi=!lik&&w&&w.id===id,b=w;
+      MAIN.innerHTML=`<div class="ncol left">${topp(`FERDIG`)}${PLATE}</div><div class="ncol right">
+        <section class="box lyncard" style="text-align:center"><p class="nbig">${lik?"Uavgjort!":vi?"Du vant!":esc(b?b.name:"")+" vant"}</p></section>${poeng()}
+        <button id="nyOm" class="nwide">Omkamp ${ARW}</button></div>`;
+      $n("nyOm").onclick=()=>{låsOpp();til({t:"omkamp",id});$n("nyOm").textContent="Starter …"};
+      if(vi&&(!prev||prev.ph!=="end"))try{konfetti(80)}catch(e){}}}
+  function stoppTid(){cancelAnimationFrame(raf);clearInterval(tellT);t0=0}
+  function svarTekst(){if(!svart)return"";if(svart.ok)return `<b>${CHK}Riktig!</b> ${sek(svart.ms)}`;if(svart.why==="tid")return"<b>Tiden er ute</b>";if(svart.why==="sent")return"<b>For sent</b> motstanderen var raskere";return `<b>Feil</b> ${esc(label(SONGS[svart.g]||["",""]))}`}
+  function oppTekst(){if(!S||!S.svar)return"";const o=S.p.filter(x=>x.id!==id&&S.svar[x.id]);if(!o.length)return"";
+    const r=o.filter(x=>S.svar[x.id].ok).sort((a,b)=>S.svar[a.id].ms-S.svar[b.id].ms);if(r.length)return `${r[0].name} svarte riktig på ${sek(S.svar[r[0].id].ms)}`;
+    return o.map(x=>x.name).join(", ")+" bommet"}
+
+  function liste(){const m=matches($n("nyq").value);hi=-1;pick=null;const L=$n("nylist");L.innerHTML=m.map(o=>`<div data-i="${o.i}" role="option">${esc(labelF(o.s))}</div>`).join("");L.hidden=!m.length}
+  function tast(e){const it=[...$n("nylist").children];
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!it.length)return;e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+it.length)%it.length;it.forEach((d,k)=>d.classList.toggle("hi",k===hi))}
+    else if(e.key==="Enter"){e.preventDefault();if(hi>=0&&it[hi])velg(+it[hi].dataset.i);else gjett()}}
+  function velg(i){pick=i;$n("nyq").value=label(SONGS[i]);$n("nylist").hidden=true;gjett()}
+  function gjett(){if(!S||S.ph!=="play"||svart||!t0)return;let i=pick;
+    if(i==null){const m=matches($n("nyq").value);if(m.length===1)i=m[0].i;else{const pm=$n("nyPm");pm.className="nmsg";pm.textContent="Velg en sang fra listen.";return}}
+    const ms=performance.now()-t0,ans=SONGS[S.i],ok=i===S.i||(norm(SONGS[i][0])===norm(ans[0])&&norm(SONGS[i][1])===norm(ans[1]));
+    $n("nyq").blur();sendSvar(ok,ms,i,ok?"":"feil")}
+
+  function lobby(){
+    const opp=S?motst():null,jegMed=S&&S.p.some(x=>x.id===id);
+    if(erVert){const o=H.p.length>1;
+      MAIN.innerHTML=`<div class="ncol left" id="nyLobby">${topp(`ROM ${code}`)}${PLATE}</div><div class="ncol right">
+        <section class="box lyncard"><h2>Inviter venner</h2>
+          <p class="hint">${status==="feil"?"Fikk ikke kontakt med duelltjenesten. Sjekk nettet og last siden på nytt.":"Send lenken til vennene dine, eller la dem skanne koden."}</p>
+          <div class="dinv"><div class="nqr" id="nyQr"></div><div class="dbtn"><button id="nyDel">Del lenke</button><button id="nyKop">Kopier lenke</button></div></div>
+          <p class="nurl">${esc(join)}</p></section>
+        <section class="box dset">
+          <label class="drow"><span>Navn</span><input class="nin" id="nyNavn" maxlength="14" placeholder="Navnet ditt" value="${esc(navn)}" autocomplete="off"></label>
+          <div class="drow"><span>Først til</span><div class="mode" id="nyTot">${[3,5,10].map(n=>`<button data-n="${n}" class="${n===H.tot?"on":""}">${n} poeng</button>`).join("")}</div></div>
+          <div class="nmsg ${o?"ok":""}" id="nyVent">${ventTekst()}</div>
+          <button id="nyStart" class="nwide" ${o?"":"disabled"}>Start duellen ${ARW}</button></section></div>`;
+      qr();
+      const inp=$n("nyNavn");inp.oninput=()=>{navn=inp.value.trim();ss.set("navn",navn);H.p[0].name=navn||"Spiller 1";clearTimeout(inp._t);inp._t=setTimeout(()=>link.send(hState()),400)};
+      $n("nyTot").onclick=e=>{const b=e.target.closest("button");if(!b)return;H.tot=+b.dataset.n;link.send(hState());$n("nyTot").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};
+      $n("nyStart").onclick=()=>{låsOpp();hStart()};
+      $n("nyKop").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(join).then(()=>{$n("nyKop").textContent="Kopiert!";setTimeout(()=>{const k=$n("nyKop");if(k)k.textContent="Kopier lenke"},1500)}).catch(()=>{})};
+      $n("nyDel").onclick=()=>{if(navigator.share)navigator.share({title:"resonans – duell",text:"Bli med på en duell på resonans!",url:join}).catch(()=>{});else $n("nyKop").click()};
+      return}
+    if(jegMed){const v=S.p[0];
+      MAIN.innerHTML=`<div class="ncol left" id="nyLobby">${topp(`ROM ${code}`)}${PLATE}</div><div class="ncol right">
+        <section class="box lyncard" style="text-align:center"><h2>Du er med!</h2><p>Venter på at ${esc(v.name)} starter duellen.</p><p class="hint" id="nyMed">Med: ${esc(S.p.map(x=>x.name).join(", "))}</p><p class="hint" id="nyTotG">Først til ${S.tot} poeng · første som gjetter riktig, får poenget</p></section></div>`;return}
+    MAIN.innerHTML=`<div class="ncol left" id="nyLobby">${topp(`ROM ${code}`)}${PLATE}</div><div class="ncol right">
+      <section class="box lyncard"><h2 id="nyUtf">${S&&S.p[0]?esc(S.p[0].name)+" utfordrer deg!":"Du er utfordret til duell!"}</h2>${S&&S.ph!=="lobby"&&S.ph!=="end"?`<p class="hint">Duellen er allerede i gang. Bli med, så er du med i neste duell.</p>`:""}
+        <p class="hint" id="nyStat">${status==="feil"?"Fikk ikke kontakt med duelltjenesten. Sjekk nettet og last siden på nytt.":status==="ok"?"Skriv navnet ditt og bli med.":"Kobler til …"}</p>
+        <input class="nin" id="nyNavn" maxlength="14" placeholder="Navnet ditt" value="${esc(navn)}" autocomplete="off">
+        <button id="nyJoin" class="nwide" style="margin-top:10px">Bli med ${ARW}</button><p class="hint" id="nyErr"></p></section></div>`;
+    $n("nyJoin").onclick=()=>{const n=$n("nyNavn").value.trim();if(!n){$n("nyErr").textContent="Skriv navnet ditt først.";return}navn=n;ss.set("navn",navn);ss.set("med_"+code,true);låsOpp();til({t:"join",id,name:navn});$n("nyJoin").textContent="Blir med …"}}
+  function ventTekst(){const a=H.p.slice(1);return a.length?`<b>${CHK}${esc(a.map(x=>x.name).join(", "))}</b> ${a.length>1?"er med":"er med"}`:"Venter på minst én til …"}
+  function lobbyOppd(){
+    if(erVert){const o=H.p.length>1,v=$n("nyVent"),b=$n("nyStart");if(v){v.className="nmsg"+(o?" ok":"");v.innerHTML=ventTekst()}if(b)b.disabled=!o;
+      const h=MAIN.querySelector(".lyncard .hint");if(h)h.textContent=status==="feil"?"Fikk ikke kontakt med duelltjenesten. Sjekk nettet og last siden på nytt.":"Send lenken til vennene dine, eller la dem skanne koden.";return}
+    const u=$n("nyUtf");if(u&&S&&S.p[0])u.textContent=S.p[0].name+" utfordrer deg!";const st=$n("nyStat");if(st)st.textContent=status==="feil"?"Fikk ikke kontakt med duelltjenesten. Sjekk nettet og last siden på nytt.":status==="ok"?"Skriv navnet ditt og bli med.":"Kobler til …";
+    const w=MAIN.querySelector(".lyncard p:not(.hint)");if(w&&S&&S.p[0]&&!$n("nyJoin"))w.textContent=`Venter på at ${S.p[0].name} starter duellen.`;const md=$n("nyMed");if(md&&S)md.textContent="Med: "+S.p.map(x=>x.name).join(", ");const tg=$n("nyTotG");if(tg&&S)tg.textContent=`Først til ${S.tot} poeng · første som gjetter riktig, får poenget`}
+  function qr(){const el=$n("nyQr");if(!el)return;const draw=()=>{try{const q=window.qrcode(0,"M");q.addData(join);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});el.title="Trykk for å forstørre";el.onclick=()=>{const o=document.createElement("div");o.id="nyQrBig";o.innerHTML=`<div>${el.innerHTML}<p>Rom ${code} · trykk for å lukke</p></div>`;o.onclick=()=>o.remove();box.appendChild(o)}}catch(e){}};
+    if(window.qrcode)draw();else if(!document.getElementById("nyQrJs")){const s=document.createElement("script");s.id="nyQrJs";s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=draw;document.head.appendChild(s)}else setTimeout(draw,300)}
+
+  if(erVert)hSend();else vis()}
+
 async function sjekkListe(){
   const box=document.createElement("div");
   box.style.cssText="position:fixed;inset:0;z-index:99;background:#fff;overflow:auto;padding:24px;font:15px/1.5 system-ui,sans-serif;color:#111";
@@ -2366,7 +2639,7 @@ async function sjekkListe(){
   const d=$("sjD");d.style.display="inline-block";d.onclick=()=>{const u=URL.createObjectURL(new Blob([txt],{type:"application/json"}));const l=document.createElement("a");l.href=u;l.download="resonans-sjekk-3.json";l.click()};
   const c=$("sjC");c.style.display="inline-block";c.onclick=()=>navigator.clipboard.writeText(txt).then(()=>c.textContent="Kopiert!")}
 {const fs=freeStats();if(fs.streak){fs.streak=0;store.set("statsFree",fs)}}
-if(/[?&]sjekk/.test(location.search))sjekkListe();else if(/[?&]vors/.test(location.search))vorsModus();else if(/[?&]nytt(å|a|%C3%A5)r/i.test(location.search))nyttarModus();else{setModeUI("lyn");startLyn();if(/[?&]lytt/.test(location.search))lyttListe()}
+if(/[?&]sjekk/.test(location.search))sjekkListe();else if(/[?&]vors/.test(location.search))vorsModus();else if(/[?&]nytt(å|a|%C3%A5)r/i.test(location.search))nyttarModus();else if(/[?&]duell/i.test(location.search))duellModus();else if(location.hash==="#fritt"){history.replaceState(null,"",location.pathname+location.search);setModeUI("free");startFree()}else{setModeUI("lyn");startLyn();if(/[?&]lytt/.test(location.search))lyttListe()}
 }
 </script>
 </body>
