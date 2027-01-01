@@ -506,7 +506,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
   <div class="stabs" id="helpTabs"><button data-h="lyn" class="on">Dagens lynrunde</button><button data-h="free">Fritt spill</button><button data-h="duell">Duell</button></div>
   <div class="hpanes"><div class="hpane" data-h="lyn"><p>10 sanger, de samme for alle. Jo raskere du gjetter riktig, jo flere poeng (10–100 per sang).</p><p>Du får ett forsøk per sang, og én runde per dag. Sammenlign deg med andre på topplisten.</p></div>
   <div class="hpane" data-h="free" hidden><p>Hør et kort klipp og gjett sangen på seks forsøk. Hvert feil forsøk eller hopp låser opp mer av klippet: 1 → 2 → 4 → 7 → 11 → 16 sekunder.</p><p>Spill så mye du vil og bygg en rekke. Platen skifter farge fra bronse til sølv, gull, platina og diamant jo lengre rekke du får.</p></div>
-  <div class="hpane" data-h="duell" hidden><p>Inviter venner med en lenke eller QR-kode. Dere hører samme sang samtidig, hver på sin skjerm.</p><p>Den første som gjetter riktig, får 1 poeng. Du får ett forsøk per sang. Først til 3, 5 eller 10 poeng vinner. Dere må være minst to.</p></div></div>
+  <div class="hpane" data-h="duell" hidden><p>Inviter venner med en lenke eller QR-kode. Dere hører samme sang samtidig, hver på sin skjerm.</p><p>Den første som gjetter riktig, får 1 poeng. Du får ett forsøk per sang. Først til 3, 5 eller 10 poeng vinner. Dere må være minst to.</p><p>Etter hver sang trykker dere «Neste sang» når dere er klare.</p></div></div>
   <div style="text-align:center"><button autofocus onclick="this.closest('dialog').close()">Spill <svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg></button></div>
 </dialog>
 <dialog id="fbd">
@@ -2463,7 +2463,8 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     else if(m.t==="klar"){if(H.ph==="last"&&m.n===H.n){H.klar[m.id]=true;if(H.p.every(x=>H.klar[x.id]))hTell()}}
     else if(m.t==="svar"){if(H.ph==="play"&&m.n===H.n&&!H.svar[m.id]&&H.p.some(x=>x.id===m.id)){H.svar[m.id]={ok:!!m.ok,ms:m.ms,g:m.g,why:m.why||"",feil:!!m.feil};
       if(H.p.every(x=>H.svar[x.id]))hRes();else{hSend();if(m.ok&&!H.grace)H.grace=setTimeout(hRes,400)}}}
-    else if(m.t==="omkamp"){if(H.ph==="end")hStart()}}
+    else if(m.t==="omkamp"){if(H.ph==="end")hStart()}
+    else if(m.t==="neste"){if(H.ph==="res"&&m.n===H.n){clearTimeout(hNeste);hRunde()}}}
   function lagPool(){const c=[];for(let i=0;i<SONGS.length;i++){if(!live(i))continue;const k=songKey(i);if(!IDS[k]&&!DZ[k])continue;c.push({i,r:Math.pow(Math.random(),1/WEIGHT[i])})}
     c.sort((a,b)=>b.r-a.r);const out=[],brukt=new Set();for(const x of c){const a=SONGS[x.i][0];if(brukt.has(a))continue;brukt.add(a);out.push(x.i);if(out.length>=150)break}return out}
   function hStart(){H.pool=lagPool();H.n=0;H.p.forEach(x=>x.pt=0);H.res=null;hRunde()}
@@ -2480,7 +2481,7 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     const feil=H.p.some(x=>H.svar[x.id]&&H.svar[x.id].feil);
     const w=ok.length?ok[0].id:null;if(w)H.p.find(x=>x.id===w).pt++;
     H.res={i:H.i,w,a:H.svar,feil};H.ph="res";hSend();
-    hNeste=setTimeout(hRunde,feil?2500:H.p.some(x=>x.pt>=H.tot)?4500:6500)}
+    if(feil)hNeste=setTimeout(hRunde,2500)}
   function hSlutt(){clearTimeout(hTimer);H.ph="end";H.i=null;hSend()}
 
   // ---- felles spillerside (vert og gjest) ----
@@ -2553,7 +2554,8 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
         <section class="box lyncard"><div class="nrev"><img id="nyArt" src="" alt=""><div><h2>${esc(SONGS[r.i][1])}</h2><p>${esc(SONGS[r.i][0])}</p></div></div></section></div><div class="ncol right">
         <div class="nmsg ${r.w?(mine?"ok":"no"):"skip"}">${r.feil&&!r.w?"<b>Hoppet over</b> sangen lastet ikke":r.w?(mine?`<b>${CHK}Du var først!</b> +1 poeng`:`<b>${esc(navnPå(r.w))}</b> var først`):"<b>Ingen</b> fikk den"}</div>
         <ol class="dtimes">${[...S.p].sort((x,y)=>{const f=k=>{const v=a[k.id]||{};return v.ok&&v.ms!=null?v.ms:1e9};return f(x)-f(y)}).map(x=>rad(x.id)).join("")}</ol>
-        <p class="dopp">${S.p.some(x=>x.pt>=S.tot)?"Resultatet kommer …":"Neste sang kommer straks …"}</p></div>`;
+        ${r.feil&&!r.w?`<p class="dopp">Neste sang kommer straks …</p>`:`<button id="nyNeste" class="nwide">${S.p.some(x=>x.pt>=S.tot)?"Se resultatet":"Neste sang"} ${ARW}</button>`}</div>`;
+      const nb=$n("nyNeste");if(nb)nb.onclick=()=>{til({t:"neste",id,n:S.n});nb.disabled=true;nb.textContent="Starter …"};
       if(t)t.then(x=>{const im=$n("nyArt");if(im&&x)im.src=artUrl(x)}).catch(()=>{});
       if(mine&&(!prev||prev.ph!=="res"))try{konfetti(35)}catch(e){}
       return}
@@ -2620,6 +2622,7 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
   function qr(){const el=$n("nyQr");if(!el)return;const draw=()=>{try{const q=window.qrcode(0,"M");q.addData(join);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});el.title="Trykk for å forstørre";el.onclick=()=>{const o=document.createElement("div");o.id="nyQrBig";o.innerHTML=`<div>${el.innerHTML}<p>Rom ${code} · trykk for å lukke</p></div>`;o.onclick=()=>o.remove();box.appendChild(o)}}catch(e){}};
     if(window.qrcode)draw();else if(!document.getElementById("nyQrJs")){const s=document.createElement("script");s.id="nyQrJs";s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=draw;document.head.appendChild(s)}else setTimeout(draw,300)}
 
+  document.addEventListener("keydown",e=>{if(e.key==="Enter"&&S&&S.ph==="res"&&!/INPUT/.test(document.activeElement.tagName)){const nb=$n("nyNeste");if(nb&&!nb.disabled){e.preventDefault();nb.click()}}});
   if(erVert)hSend();else vis()}
 
 async function sjekkListe(){
