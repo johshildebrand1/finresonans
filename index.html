@@ -2452,9 +2452,9 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     return{send:m=>{if(ready)ch.send({type:"broadcast",event:"m",payload:m});else{kø.push(m);if(kø.length>30)kø.shift()}}}}
 
   // ---- vert: styrer duellen ----
-  const H=erVert?{ph:"lobby",v:0,grace:0,p:[{id,name:navn||"Spiller 1",pt:0}],tot:5,n:0,pool:[],i:null,svar:{},res:null,tell:0,omkamp:false}:null;
+  const H=erVert?{ph:"lobby",v:0,grace:0,p:[{id,name:navn||"Spiller 1",pt:0}],tot:5,rom:false,n:0,pool:[],i:null,svar:{},res:null,tell:0,omkamp:false}:null;
   let hTimer=0,hNeste=0;
-  function hState(){return{t:"s",v:++H.v,ph:H.ph,p:H.p,tot:H.tot,n:H.n,i:H.i,tell:H.tell,res:H.res,svar:Object.fromEntries(Object.entries(H.svar).map(([k,x])=>[k,{ok:x.ok,ms:x.ok?x.ms:null}]))}}
+  function hState(){return{t:"s",v:++H.v,ph:H.ph,p:H.p,tot:H.tot,rom:H.rom,n:H.n,i:H.i,tell:H.tell,res:H.res,svar:Object.fromEntries(Object.entries(H.svar).map(([k,x])=>[k,{ok:x.ok,ms:x.ok?x.ms:null}]))}}
   function hSend(){const s=hState();if(link)link.send(s);påState(s)}
   function hMsg(m){if(!m)return;
     if(m.t==="hei")hSend();
@@ -2505,7 +2505,10 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     if(s.ph==="last"&&lastet!==s.n){lastet=s.n;svart=null;opp=null;stoppLyd();tint();forbered(s)}
     if(s.ph==="play"&&(!prev||prev.ph!=="play"||prev.n!==s.n)){if(lastet!==s.n){lastet=s.n;svart=null;opp=null;forbered(s,true)}else startTelling()}
     vis(prev)}
-  async function forbered(s,direkte){let t=null;try{t=await cachedLookup(s.i)}catch(e){}
+  const romStille=()=>S&&S.rom&&!erVert;// samme rom: bare verten spiller musikken
+  async function forbered(s,direkte){
+    if(s.rom&&!erVert){til({t:"klar",id,n:s.n});if(direkte&&S.ph==="play"&&S.n===s.n)startTelling();return}
+    let t=null;try{t=await cachedLookup(s.i)}catch(e){}
     if(!t){til({t:"klar",id,n:s.n});if(S.ph==="play"||direkte)til({t:"svar",id,n:s.n,ok:false,ms:null,feil:true});return}
     låsOpp();warm(t);AU.pause();AU.src=t.previewUrl;AU.load();let ferdig=false;
     const klar=()=>{if(ferdig)return;ferdig=true;til({t:"klar",id,n:s.n});if(direkte&&S.ph==="play"&&S.n===s.n)startTelling()};
@@ -2513,7 +2516,8 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
   function startTelling(){if(!S||S.ph!=="play")return;const n=S.n;clearInterval(tellT);tellK=3;setPlate(3);const pm=$n("nyPm");if(pm){pm.className="nmsg";pm.textContent="Gjør deg klar …"}
     tellT=setInterval(()=>{tellK--;if(!S||S.n!==n){clearInterval(tellT);tellK=0;return}if(tellK>0)setPlate(tellK);else{clearInterval(tellT);setPlate(0);spill(n)}},800)}
   function setPlate(k){const p=box.querySelector("[data-cd]");if(!p)return;p.innerHTML=`<img src="${plate}" alt="">${k>0?`<b>${k}</b>`:"<span></span>"}`}
-  function spill(n){if(!AU)return;t0=0;AU.currentTime=0;
+  function spill(n){if(romStille()){t0=0;if(!S||S.n!==n||S.ph!=="play")return;t0=performance.now();box.classList.add("spiller");const q=$n("nyq");if(q){q.disabled=false;q.parentNode.classList.remove("ndim");$n("nyGo").classList.remove("ndim");q.focus()}const pm=$n("nyPm");if(pm){pm.className="nmsg";pm.textContent=`Sang ${S.n} · hør etter og gjett`}tikk(n);return}
+    if(!AU)return;t0=0;AU.currentTime=0;
     AU.onplaying=()=>{if(!t0&&S&&S.n===n&&S.ph==="play"){t0=performance.now();box.classList.add("spiller");const q=$n("nyq");if(q){q.disabled=false;q.parentNode.classList.remove("ndim");$n("nyGo").classList.remove("ndim");q.focus()}const pm=$n("nyPm");if(pm){pm.className="nmsg";pm.textContent=`Sang ${S.n} · gjett så raskt du kan`}tikk(n)}};
     AU.play().catch(()=>{const pm=$n("nyPm");if(pm){pm.className="nmsg";pm.innerHTML=`<button id="nyTap" class="nwide" style="border:0;background:none">Trykk her for å starte sangen</button>`;$n("nyTap").onclick=()=>AU.play().catch(()=>{})}})}
   function tikk(n){cancelAnimationFrame(raf);const f=()=>{if(!S||S.n!==n||svart||!t0)return;const ms=performance.now()-t0,fl=$n("nyFill");if(fl)fl.style.width=Math.min(100,ms/(MAKS*1000)*100)+"%";
@@ -2539,7 +2543,7 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
           ${ute?`<p class="dopp" id="nyDone">${oppTekst()}</p>`:`<div class="nguess ndim"><input id="nyq" autocomplete="off" placeholder="Søk på tittel eller artist" disabled><div id="nylist" role="listbox" hidden></div></div>
           <button id="nyGo" class="nwide ndim">Gjett ${ARW}</button><p class="dopp" id="nyOpp">${oppTekst()}</p>`}</div>`;
         if(!ute){const q=$n("nyq");q.oninput=liste;q.onkeydown=tast;$n("nylist").onmousedown=e=>{const d=e.target.closest("div[data-i]");if(d){e.preventDefault();velg(+d.dataset.i)}};$n("nyGo").onclick=gjett;
-          if(t0&&S.ph==="play"&&lastet===S.n&&AU&&!AU.paused){q.disabled=false;q.parentNode.classList.remove("ndim");$n("nyGo").classList.remove("ndim");box.classList.add("spiller")}}
+          if(t0&&S.ph==="play"&&lastet===S.n&&(romStille()||(AU&&!AU.paused))){q.disabled=false;q.parentNode.classList.remove("ndim");$n("nyGo").classList.remove("ndim");box.classList.add("spiller")}}
         if(S.ph==="play"&&tellK>0&&!t0)setPlate(tellK)}
       else{const o=$n("nyOpp")||$n("nyDone");if(o)o.textContent=oppTekst();const sc=MAIN.querySelector(".dsc");if(sc)sc.outerHTML=poeng()}
       return}
@@ -2586,18 +2590,21 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
         <section class="box dset">
           <label class="drow"><span>Navn</span><input class="nin" id="nyNavn" maxlength="14" placeholder="Navnet ditt" value="${esc(navn)}" autocomplete="off"></label>
           <div class="drow"><span>Først til</span><div class="mode" id="nyTot">${[3,5,10].map(n=>`<button data-n="${n}" class="${n===H.tot?"on":""}">${n} poeng</button>`).join("")}</div></div>
+          <div class="drow"><span>Musikk</span><div class="mode" id="nyRom"><button data-r="0" class="${H.rom?"":"on"}">På alle mobiler</button><button data-r="1" class="${H.rom?"on":""}">Bare her</button></div></div>
+          <p class="hint" id="nyRomH" style="margin:-4px 0 0;font-size:13px;color:var(--mute)">${H.rom?"Sitter dere i samme rom, spilles musikken bare på denne enheten. Da blir det ikke ekko.":"Alle hører musikken på sin egen mobil. Bruk dette når dere ikke sitter sammen."}</p>
           <div class="nmsg ${o?"ok":""}" id="nyVent">${ventTekst()}</div>
           <button id="nyStart" class="nwide" ${o?"":"disabled"}>Start duellen ${ARW}</button></section></div>`;
       qr();
       const inp=$n("nyNavn");inp.oninput=()=>{navn=inp.value.trim();ss.set("navn",navn);H.p[0].name=navn||"Spiller 1";clearTimeout(inp._t);inp._t=setTimeout(()=>link.send(hState()),400)};
       $n("nyTot").onclick=e=>{const b=e.target.closest("button");if(!b)return;H.tot=+b.dataset.n;link.send(hState());$n("nyTot").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))};
+      $n("nyRom").onclick=e=>{const b=e.target.closest("button");if(!b)return;H.rom=b.dataset.r==="1";link.send(hState());$n("nyRom").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$n("nyRomH").textContent=H.rom?"Sitter dere i samme rom, spilles musikken bare på denne enheten. Da blir det ikke ekko.":"Alle hører musikken på sin egen mobil. Bruk dette når dere ikke sitter sammen."};
       $n("nyStart").onclick=()=>{låsOpp();hStart()};
       $n("nyKop").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(join).then(()=>{$n("nyKop").textContent="Kopiert!";setTimeout(()=>{const k=$n("nyKop");if(k)k.textContent="Kopier lenke"},1500)}).catch(()=>{})};
       $n("nyDel").onclick=()=>{if(navigator.share)navigator.share({title:"resonans – duell",text:"Bli med på en duell på resonans!",url:join}).catch(()=>{});else $n("nyKop").click()};
       return}
     if(jegMed){const v=S.p[0];
       MAIN.innerHTML=`<div class="ncol left" id="nyLobby">${topp(`ROM ${code}`)}${PLATE}</div><div class="ncol right">
-        <section class="box lyncard" style="text-align:center"><h2>Du er med!</h2><p>Venter på at ${esc(v.name)} starter duellen.</p><p class="hint" id="nyMed">Med: ${esc(S.p.map(x=>x.name).join(", "))}</p><p class="hint" id="nyTotG">Først til ${S.tot} poeng · første som gjetter riktig, får poenget</p></section></div>`;return}
+        <section class="box lyncard" style="text-align:center"><h2>Du er med!</h2><p>Venter på at ${esc(v.name)} starter duellen.</p><p class="hint" id="nyMed">Med: ${esc(S.p.map(x=>x.name).join(", "))}</p><p class="hint" id="nyTotG">Først til ${S.tot} poeng · første som gjetter riktig, får poenget</p><p class="hint" id="nyRomG">${S.rom?`Musikken spilles bare hos ${esc(v.name)}.`:"Musikken spilles på mobilen din."}</p></section></div>`;return}
     MAIN.innerHTML=`<div class="ncol left" id="nyLobby">${topp(`ROM ${code}`)}${PLATE}</div><div class="ncol right">
       <section class="box lyncard"><h2 id="nyUtf">${S&&S.p[0]?esc(S.p[0].name)+" utfordrer deg!":"Du er utfordret til duell!"}</h2>${S&&S.ph!=="lobby"&&S.ph!=="end"?`<p class="hint">Duellen er allerede i gang. Bli med, så er du med i neste duell.</p>`:""}
         <p class="hint" id="nyStat">${status==="feil"?"Fikk ikke kontakt med duelltjenesten. Sjekk nettet og last siden på nytt.":status==="ok"?"Skriv navnet ditt og bli med.":"Kobler til …"}</p>
@@ -2609,7 +2616,7 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     if(erVert){const o=H.p.length>1,v=$n("nyVent"),b=$n("nyStart");if(v){v.className="nmsg"+(o?" ok":"");v.innerHTML=ventTekst()}if(b)b.disabled=!o;
       const h=MAIN.querySelector(".lyncard .hint");if(h)h.textContent=status==="feil"?"Fikk ikke kontakt med duelltjenesten. Sjekk nettet og last siden på nytt.":"Send lenken til vennene dine, eller la dem skanne koden.";return}
     const u=$n("nyUtf");if(u&&S&&S.p[0])u.textContent=S.p[0].name+" utfordrer deg!";const st=$n("nyStat");if(st)st.textContent=status==="feil"?"Fikk ikke kontakt med duelltjenesten. Sjekk nettet og last siden på nytt.":status==="ok"?"Skriv navnet ditt og bli med.":"Kobler til …";
-    const w=MAIN.querySelector(".lyncard p:not(.hint)");if(w&&S&&S.p[0]&&!$n("nyJoin"))w.textContent=`Venter på at ${S.p[0].name} starter duellen.`;const md=$n("nyMed");if(md&&S)md.textContent="Med: "+S.p.map(x=>x.name).join(", ");const tg=$n("nyTotG");if(tg&&S)tg.textContent=`Først til ${S.tot} poeng · første som gjetter riktig, får poenget`}
+    const w=MAIN.querySelector(".lyncard p:not(.hint)");if(w&&S&&S.p[0]&&!$n("nyJoin"))w.textContent=`Venter på at ${S.p[0].name} starter duellen.`;const md=$n("nyMed");if(md&&S)md.textContent="Med: "+S.p.map(x=>x.name).join(", ");const tg=$n("nyTotG");if(tg&&S)tg.textContent=`Først til ${S.tot} poeng · første som gjetter riktig, får poenget`;const rg=$n("nyRomG");if(rg&&S&&S.p[0])rg.textContent=S.rom?`Musikken spilles bare hos ${S.p[0].name}.`:"Musikken spilles på mobilen din."}
   function qr(){const el=$n("nyQr");if(!el)return;const draw=()=>{try{const q=window.qrcode(0,"M");q.addData(join);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});el.title="Trykk for å forstørre";el.onclick=()=>{const o=document.createElement("div");o.id="nyQrBig";o.innerHTML=`<div>${el.innerHTML}<p>Rom ${code} · trykk for å lukke</p></div>`;o.onclick=()=>o.remove();box.appendChild(o)}}catch(e){}};
     if(window.qrcode)draw();else if(!document.getElementById("nyQrJs")){const s=document.createElement("script");s.id="nyQrJs";s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=draw;document.head.appendChild(s)}else setTimeout(draw,300)}
 
