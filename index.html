@@ -385,6 +385,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
 /* Statistikk-faner */
 @media(max-width:520px){.mode{gap:4px}.mode button{padding-left:4px;padding-right:4px;font-size:15px;white-space:nowrap}}
 @media(min-width:860px){body.lyn:not(.video) main>.right,body:not(.video) #ny .ncol.right{margin-top:var(--tabsOff,0px);align-self:start}}
+.lpct{margin:4px 0 10px;font-size:17px;text-align:center}.lpct b{font-weight:400;font-size:21px}
 .stabs{display:flex;gap:6px;margin-bottom:6px}
 .stabs button{flex:1;background:transparent;border-color:transparent}
 .stabs button.on{background:var(--box);border-color:var(--ink)}
@@ -476,7 +477,8 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
       <div class="box lyncard">
         <h2 id="lEndTitle"></h2>
         <div id="lSquares" class="sqrow"></div>
-        <p id="lEndSub"></p>
+        <p id="lEndSub" hidden style="display:none"></p>
+        <p id="lPct" class="lpct" hidden></p>
         <div class="stabs ectabs" role="tablist"><button id="ecLb" class="on">Toppliste</button><button id="ecSongs">Dagens sanger</button></div>
         <div id="lList" style="display:none"></div>
         <div class="lb" id="lb">
@@ -1792,7 +1794,12 @@ async function lbShow(){if(!lbOn()){document.querySelector(".ectabs").style.disp
   lbForm();
   try{LB.data=await rpc("get_leaderboard",{p_round:st.no,p_device:devId()});if(!$("lbMsg").textContent.startsWith("Kunne ikke legge"))$("lbMsg").textContent=""}
   catch(e){$("lbMsg").textContent="Fikk ikke hentet topplisten akkurat nå.";return}
-  lbRender()}
+  lbPct();lbRender()}
+// «Du var bedre enn X % av spillerne i dag» (regnes ut fra plassering og antall spillere i dag)
+function lbPct(){const el=$("lPct"),d=LB.data;el.hidden=true;if(!d||!d.dayMe||!d.total)return;
+  if(d.total<2){el.innerHTML="Du er den første som har spilt i dag!";el.hidden=false;return}
+  const pct=Math.max(0,Math.floor((d.total-d.dayMe.rank)/(d.total-1)*100));
+  el.innerHTML=pct>=100?"Du var bedre enn <b>alle</b> andre spillere i dag!":`Du var bedre enn <b>${pct} %</b> av spillerne i dag`;el.hidden=false}
 function lbRender(){const d=LB.data;if(!d)return;const day=LB.tab==="day";
   $("lbDay").classList.toggle("on",day);$("lbAll").classList.toggle("on",!day);
   const rows=day?d.day:d.all,me=day?d.dayMe:d.allMe;
@@ -2418,6 +2425,7 @@ body.video #ny main{display:flex!important;flex-direction:column;gap:8px;grid-te
 body.video #ny .ncol.left,body.video #ny .ncol.right{display:flex;grid-column:auto;grid-row:auto;align-self:stretch}
 body.video #ny .nplay b{font-size:54px}
 body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-size:22px}body.video #ny .nqr svg{width:90px}
+#ny #dTop{display:flex;flex-direction:column;gap:8px}
 #ny .dinv{display:flex;align-items:center;gap:16px;margin:8px 0 4px}#ny .dinv .nqr{margin:0;flex:none}#ny .dbtn{flex:1;display:flex;flex-direction:column;gap:8px}#ny .dbtn button{min-height:44px}
 #ny .dset{display:flex;flex-direction:column;gap:10px;padding:14px}
 #ny .drow{display:flex;align-items:center;gap:12px}#ny .drow>span{flex:none;width:72px;font-size:15px;color:var(--mute)}
@@ -2567,7 +2575,7 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
       const ob=$n("nyOm");if(ob)ob.onclick=()=>{låsOpp();til({t:"omkamp",id});ob.disabled=true;ob.textContent="Venter på de andre …"};
       if(vi&&(!prev||prev.ph!=="end"))try{konfetti(80)}catch(e){}}}
   function lay(sub,right,o={}){
-    if(!$n("dL"))MAIN.innerHTML=`<div class="ncol left" id="dL"><div id="dTop"></div><div id="dSc"></div><div class="stage"><div class="nplay" id="play" data-cd><img src="${plate}" alt=""><span></span></div></div><div class="nbar" id="dBar"><i id="nyFill"></i></div></div><div class="ncol right" id="dR"></div>`;
+    if(!$n("dL"))MAIN.innerHTML=`<div class="ncol left" id="dL"><div id="dTop"></div><div class="stage"><div class="nplay" id="play" data-cd><img src="${plate}" alt=""><span></span></div></div><div class="nbar" id="dBar"><i id="nyFill"></i></div><div id="dSc"></div></div><div class="ncol right" id="dR"></div>`;
     const T=$n("dTop");if(T.dataset.s!==sub){T.innerHTML=topp(sub);T.dataset.s=sub}
     $n("dSc").innerHTML=S&&S.p&&S.p.length?poeng():"";
     $n("dBar").style.visibility=o.bar?"visible":"hidden";
