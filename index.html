@@ -506,7 +506,7 @@ body.pt5:not(.lyn) #play{animation:glint2 2.4s ease-in-out infinite}@keyframes g
   <div class="stabs" id="helpTabs"><button data-h="lyn" class="on">Dagens lynrunde</button><button data-h="free">Fritt spill</button><button data-h="duell">Duell</button></div>
   <div class="hpanes"><div class="hpane" data-h="lyn"><p>10 sanger, de samme for alle. Jo raskere du gjetter riktig, jo flere poeng (10–100 per sang).</p><p>Du får ett forsøk per sang, og én runde per dag. Sammenlign deg med andre på topplisten.</p></div>
   <div class="hpane" data-h="free" hidden><p>Hør et kort klipp og gjett sangen på seks forsøk. Hvert feil forsøk eller hopp låser opp mer av klippet: 1 → 2 → 4 → 7 → 11 → 16 sekunder.</p><p>Spill så mye du vil og bygg en rekke. Platen skifter farge fra bronse til sølv, gull, platina og diamant jo lengre rekke du får.</p></div>
-  <div class="hpane" data-h="duell" hidden><p>Inviter venner med en lenke eller QR-kode. Dere hører samme sang samtidig, hver på sin skjerm.</p><p>Den første som gjetter riktig, får 1 poeng. Du får ett forsøk per sang. Først til 3, 5 eller 10 poeng vinner. Dere må være minst to.</p><p>Etter hver sang trykker dere «Neste sang» når dere er klare.</p></div></div>
+  <div class="hpane" data-h="duell" hidden><p>Inviter venner med en lenke eller QR-kode. Dere hører samme sang samtidig, hver på sin skjerm.</p><p>Den første som gjetter riktig, får 1 poeng. Du får ett forsøk per sang. Først til 3, 5 eller 10 poeng vinner. Dere må være minst to.</p><p>Etter hver sang trykker den som startet duellen «Neste sang» når dere er klare.</p></div></div>
   <div style="text-align:center"><button autofocus onclick="this.closest('dialog').close()">Spill <svg class="arw" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h22M18 1.5l5 4.5-5 4.5"/></svg></button></div>
 </dialog>
 <dialog id="fbd">
@@ -2452,9 +2452,9 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     return{send:m=>{if(ready)ch.send({type:"broadcast",event:"m",payload:m});else{kø.push(m);if(kø.length>30)kø.shift()}}}}
 
   // ---- vert: styrer duellen ----
-  const H=erVert?{ph:"lobby",v:0,grace:0,p:[{id,name:navn||"Spiller 1",pt:0}],tot:5,rom:false,n:0,pool:[],i:null,svar:{},res:null,tell:0,omkamp:false}:null;
+  const H=erVert?{ph:"lobby",v:0,grace:0,p:[{id,name:navn||"Spiller 1",pt:0}],tot:5,rom:false,n:0,pool:[],i:null,svar:{},res:null,tell:0,omk:[]}:null;
   let hTimer=0,hNeste=0;
-  function hState(){return{t:"s",v:++H.v,ph:H.ph,p:H.p,tot:H.tot,rom:H.rom,n:H.n,i:H.i,tell:H.tell,res:H.res,svar:Object.fromEntries(Object.entries(H.svar).map(([k,x])=>[k,{ok:x.ok,ms:x.ok?x.ms:null}]))}}
+  function hState(){return{t:"s",v:++H.v,ph:H.ph,p:H.p.map(x=>({...x})),tot:H.tot,rom:H.rom,omk:[...H.omk],n:H.n,i:H.i,tell:H.tell,res:H.res,svar:Object.fromEntries(Object.entries(H.svar).map(([k,x])=>[k,{ok:x.ok,ms:x.ok?x.ms:null}]))}}
   function hSend(){const s=hState();if(link)link.send(s);påState(s)}
   function hMsg(m){if(!m)return;
     if(m.t==="hei")hSend();
@@ -2463,11 +2463,11 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     else if(m.t==="klar"){if(H.ph==="last"&&m.n===H.n){H.klar[m.id]=true;if(H.p.every(x=>H.klar[x.id]))hTell()}}
     else if(m.t==="svar"){if(H.ph==="play"&&m.n===H.n&&!H.svar[m.id]&&H.p.some(x=>x.id===m.id)){H.svar[m.id]={ok:!!m.ok,ms:m.ms,g:m.g,why:m.why||"",feil:!!m.feil};
       if(H.p.every(x=>H.svar[x.id]))hRes();else{hSend();if(m.ok&&!H.grace)H.grace=setTimeout(hRes,400)}}}
-    else if(m.t==="omkamp"){if(H.ph==="end")hStart()}
-    else if(m.t==="neste"){if(H.ph==="res"&&m.n===H.n){clearTimeout(hNeste);hRunde()}}}
+    else if(m.t==="omkamp"){if(H.ph==="end"&&H.p.some(x=>x.id===m.id)){if(!H.omk.includes(m.id))H.omk.push(m.id);if(H.p.every(x=>H.omk.includes(x.id)))hStart();else hSend()}}
+    else if(m.t==="neste"){if(m.id===id&&H.ph==="res"&&m.n===H.n){clearTimeout(hNeste);hRunde()}}}
   function lagPool(){const c=[];for(let i=0;i<SONGS.length;i++){if(!live(i))continue;const k=songKey(i);if(!IDS[k]&&!DZ[k])continue;c.push({i,r:Math.pow(Math.random(),1/WEIGHT[i])})}
     c.sort((a,b)=>b.r-a.r);const out=[],brukt=new Set();for(const x of c){const a=SONGS[x.i][0];if(brukt.has(a))continue;brukt.add(a);out.push(x.i);if(out.length>=150)break}return out}
-  function hStart(){H.pool=lagPool();H.n=0;H.p.forEach(x=>x.pt=0);H.res=null;hRunde()}
+  function hStart(){H.omk=[];H.pool=lagPool();H.n=0;H.p.forEach(x=>x.pt=0);H.res=null;hRunde()}
   async function hRunde(){clearTimeout(hTimer);clearTimeout(hNeste);
     if(H.p.some(x=>x.pt>=H.tot)){hSlutt();return}
     if(H.pool.length<3)H.pool=H.pool.concat(lagPool());
@@ -2532,7 +2532,7 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     return `<ol class="dsc">${L.map(x=>`<li class="${x.id===id?"me":""}${top>0&&x.pt===top?" lead":""}"><span>${esc(x.name)}${x.id===id?" (deg)":""}</span><b>${x.pt}</b></li>`).join("")}</ol>`}
   function vis(prev){try{visInner(prev)}finally{tabsAlign()}}
   function visInner(prev){
-    if(prev&&prev.ph===S.ph&&prev.n===S.n&&(S.ph==="res"||S.ph==="end")&&JSON.stringify(prev.p)===JSON.stringify(S.p))return;
+    if(prev&&prev.ph===S.ph&&prev.n===S.n&&(S.ph==="res"||S.ph==="end")&&JSON.stringify(prev.p)===JSON.stringify(S.p)&&JSON.stringify(prev.omk||[])===JSON.stringify(S.omk||[]))return;
     if(!S||S.ph==="lobby"||(!erVert&&!S.p.some(x=>x.id===id))){if($n("nyLobby")&&(erVert||!!(S&&S.p.some(x=>x.id===id))===!$n("nyJoin"))){lobbyOppd();return}lobby();return}
     if(S.ph==="last"||S.ph==="play"){
       const fersk=(!$n("nyq")&&!$n("nyDone"))||!prev||prev.n!==S.n||(svart&&!$n("nyDone"));
@@ -2554,7 +2554,7 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
         <section class="box lyncard"><div class="nrev"><img id="nyArt" src="" alt=""><div><h2>${esc(SONGS[r.i][1])}</h2><p>${esc(SONGS[r.i][0])}</p></div></div></section></div><div class="ncol right">
         <div class="nmsg ${r.w?(mine?"ok":"no"):"skip"}">${r.feil&&!r.w?"<b>Hoppet over</b> sangen lastet ikke":r.w?(mine?`<b>${CHK}Du var først!</b> +1 poeng`:`<b>${esc(navnPå(r.w))}</b> var først`):"<b>Ingen</b> fikk den"}</div>
         <ol class="dtimes">${[...S.p].sort((x,y)=>{const f=k=>{const v=a[k.id]||{};return v.ok&&v.ms!=null?v.ms:1e9};return f(x)-f(y)}).map(x=>rad(x.id)).join("")}</ol>
-        ${r.feil&&!r.w?`<p class="dopp">Neste sang kommer straks …</p>`:`<button id="nyNeste" class="nwide">${S.p.some(x=>x.pt>=S.tot)?"Se resultatet":"Neste sang"} ${ARW}</button>`}</div>`;
+        ${r.feil&&!r.w?`<p class="dopp">Neste sang kommer straks …</p>`:!erVert?`<p class="dopp">Venter på at ${esc(S.p[0]?S.p[0].name:"verten")} ${S.p.some(x=>x.pt>=S.tot)?"viser resultatet":"starter neste sang"} …</p>`:`<button id="nyNeste" class="nwide">${S.p.some(x=>x.pt>=S.tot)?"Se resultatet":"Neste sang"} ${ARW}</button>`}</div>`;
       const nb=$n("nyNeste");if(nb)nb.onclick=()=>{til({t:"neste",id,n:S.n});nb.disabled=true;nb.textContent="Starter …"};
       if(t)t.then(x=>{const im=$n("nyArt");if(im&&x)im.src=artUrl(x)}).catch(()=>{});
       if(mine&&(!prev||prev.ph!=="res"))try{konfetti(35)}catch(e){}
@@ -2562,9 +2562,12 @@ body.video #ny .nrev img{width:90px;height:90px}body.video #ny .nrev h2{font-siz
     if(S.ph==="end"){stoppLyd();const L=[...S.p].sort((x,y)=>y.pt-x.pt),w=L[0],lik=L[1]&&L[1].pt===w.pt,vi=!lik&&w&&w.id===id,b=w;
       MAIN.innerHTML=`<div class="ncol left">${topp(`FERDIG`)}${PLATE}</div><div class="ncol right">
         <section class="box lyncard" style="text-align:center"><p class="nbig">${lik?"Uavgjort!":vi?"Du vant!":esc(b?b.name:"")+" vant"}</p></section>${poeng()}
-        <button id="nyOm" class="nwide">Omkamp ${ARW}</button></div>`;
-      $n("nyOm").onclick=()=>{låsOpp();til({t:"omkamp",id});$n("nyOm").textContent="Starter …"};
+        ${omkUI()}</div>`;
+      const ob=$n("nyOm");if(ob)ob.onclick=()=>{låsOpp();til({t:"omkamp",id});ob.disabled=true;ob.textContent="Venter på de andre …"};
       if(vi&&(!prev||prev.ph!=="end"))try{konfetti(80)}catch(e){}}}
+  function omkUI(){const om=S.omk||[],jeg=om.includes(id),mangler=S.p.filter(x=>!om.includes(x.id));
+    return `<button id="nyOm" class="nwide" ${jeg?"disabled":""}>${jeg?"Du vil ha omkamp":"Omkamp"} ${jeg?"":ARW}</button>
+      <p class="dopp">${om.length?`Omkamp når alle er enige (${om.length} av ${S.p.length}). Venter på: ${esc(mangler.map(x=>x.name).join(", "))}`:"Omkamp starter når alle har trykket."}</p>`}
   function stoppTid(){cancelAnimationFrame(raf);clearInterval(tellT);t0=0}
   function svarTekst(){if(!svart)return"";if(svart.ok)return `<b>${CHK}Riktig!</b> ${sek(svart.ms)}`;if(svart.why==="tid")return"<b>Tiden er ute</b>";if(svart.why==="sent")return"<b>For sent</b> motstanderen var raskere";return `<b>Feil</b> ${esc(label(SONGS[svart.g]||["",""]))}`}
   function oppTekst(){if(!S||!S.svar)return"";const o=S.p.filter(x=>x.id!==id&&S.svar[x.id]);if(!o.length)return"";
